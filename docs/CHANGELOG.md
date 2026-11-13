@@ -4,8 +4,7 @@
 
 Hardware Support
 
-* BeanBoardSPI Rev B — SPI transport now polls the status register (bit 0 = ~SER_EN) instead of using software delays; `spi_beanboardspi_revb.asm`
-* BeanBoardSPI Rev A — SPI transport with NOP delays retained as `spi_beanboardspi_reva.asm`; `beandeck_reva` build target added
+* BeanBoardSPI Rev B (`spi_beanboardspi_revb.asm`) SPI transport now polls the status register (bit 0 = ~SER_EN) instead of using software delays; the legacy BeanBoardSPI Rev A (`spi_beanboardspi_reva.asm`) SPI transport with NOP delays is retained
 * BeanBoard bitbang SPI — `spi_beanboard.asm` placeholder added with GPIO bit-bang framework; MISO sampling not yet implemented, not linked into any build
 
 Drivers
@@ -22,10 +21,6 @@ Console
 * The console selection is kept over a reset (a magic number in RAM tells a reset from a power-up): Shift-Reset selects USB, Ctrl-Reset the keyboard and display, and a plain reset keeps the previous console. After power-up it is the keyboard and display, as before
 * `key_modifiers` (ABI `0x0067`) also reports Ctrl (`MOD_KEY_CONTROL`)
 * beandeck monitor-only builds now boot the same way as the BASIC builds: a shorter power-up delay, up to 3 RA8875 init attempts, and the USB console if they all fail
-
-Build
-
-* `beandeck_reva` build target added (BeanBoardSPI Rev A hardware; uses `spi_beanboardspi_reva` in place of `spi_beanboardspi_revb`)
 
 Source
 
