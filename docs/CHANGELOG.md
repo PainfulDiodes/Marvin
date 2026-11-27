@@ -22,6 +22,10 @@ Console
 * `key_modifiers` (ABI `0x0067`) also reports Ctrl (`MOD_KEY_CONTROL`)
 * beandeck monitor-only builds now boot the same way as the BASIC builds: a shorter power-up delay, up to 3 RA8875 init attempts, and the USB console if they all fail
 
+Monitor
+
+* Address and length arguments (`r`, `w`, `x`, and BDFS `s` and `l`) are read as 16-bit values of 1-4 hex digits by a new `hex_word_val`, so `r200` reads from `0x0200` and `s NAME 8000 B80` saves `0x0B80` bytes. Previously they were read as two 2-digit bytes: a shorter value was misread (the length above as `0xB800`), and `r02` meant `0x0200`
+
 Source
 
 * Label naming made consistent: jump targets inside a function are now z80asm `@` local labels (e.g. `@loop`), leaving `_` labels for private helpers and data, consistently named so they are unique across the target's module; see `CONVENTIONS.md`. No change to the binaries

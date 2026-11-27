@@ -2,6 +2,7 @@
 
     PUBLIC con_putchar_dec
     PUBLIC hex_byte_val
+    PUBLIC hex_word_val
     PUBLIC con_putchar_hex
 
     EXTERN con_putchar
@@ -55,7 +56,7 @@ con_putchar_dec:
 ; hex_byte_val: read 2 ASCII hex chars from memory at HL, return converted value in A and advance HL
 ; in:  HL = pointer to hex string
 ; out: A = byte value, HL advanced past the 2 chars (or unchanged on empty string)
-; destroys: AF, HL
+; destroys: F
 hex_byte_val:
     push bc
 @skip_space:
@@ -87,10 +88,49 @@ hex_byte_val:
     pop bc
     ret
 
+; hex_word_val: read a 16-bit value of 1-4 ASCII hex chars from memory at HL into DE, and advance HL
+; Skips leading spaces, then reads digits up to a space, the end of the string, or 4 digits -
+; so a value can be followed directly by more hex (e.g. w8000c3: address 8000, data c3)
+; in:  HL = pointer to hex string
+; out: DE = value (0 if there are no digits), HL advanced past the digits
+; destroys: AF
+hex_word_val:
+    push bc
+    ld de, 0
+@skip_space:
+    ld a, (hl)
+    cp ' '
+    jr nz, @start
+    inc hl
+    jr @skip_space
+@start:
+    ld b, 4                     ; at most 4 digits
+@digit:
+    ld a, (hl)
+    or a
+    jr z, @done                 ; end of string
+    cp ' '
+    jr z, @done                 ; end of value
+    inc hl
+    call _hex_val
+    ; DE = DE * 16 + digit
+    ex de, hl
+    add hl, hl
+    add hl, hl
+    add hl, hl
+    add hl, hl
+    or l                        ; low nibble of L is 0 after the shift
+    ld l, a
+    ex de, hl
+    djnz @digit
+@done:
+    pop bc
+    ret
+
 ; _hex_val: convert ASCII hex char in A to a 4-bit nibble value
 ; in:  A = ASCII hex character ('0'-'9', 'a'-'f', 'A'-'F')
 ; out: A = nibble value (0-15)
-; destroys: AF
+; destroys: F
 _hex_val:
     cp 'a'
     jr c, @upper_or_digit

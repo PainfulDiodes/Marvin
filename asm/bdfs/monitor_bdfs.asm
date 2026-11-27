@@ -26,7 +26,7 @@
     EXTERN bdfs_file_write
     EXTERN bdfs_file_read
     EXTERN bdfs_file_delete
-    EXTERN hex_byte_val
+    EXTERN hex_word_val
     EXTERN BDFS_DRIVE
     EXTERN BDFS_HDR_BUF
     EXTERN BDFS_ENT_BUF
@@ -193,7 +193,7 @@ monitor_bdfs_dir_all:
 ; _dir_common_open: shared setup for d/D — selects drive, opens directory,
 ; prints device info and volume name
 ; out: Z=ok; NZ=error, A=BDFS_ERR_* (already printed)
-; destroys: AF, BC, HL
+; destroys: BC, HL
 _dir_common_open:
     call bdfs_get_drive
     jr z, @has_drive
@@ -269,10 +269,7 @@ monitor_bdfs_save:
     ld bc, BDFS_SECTOR_SIZE
     jr @get_drive
 @parse_addr_arg:
-    call hex_byte_val               ; A = addr high byte; HL advances 2
-    ld d, a
-    call hex_byte_val               ; A = addr low byte; HL advances 2
-    ld e, a                         ; DE = source address
+    call hex_word_val               ; DE = source address
 @find_len_arg:
     ld a, (hl)
     or a
@@ -285,10 +282,11 @@ monitor_bdfs_save:
     ld bc, BDFS_SECTOR_SIZE
     jr @get_drive
 @parse_len_arg:
-    call hex_byte_val               ; A = len high byte; HL advances 2
-    ld b, a
-    call hex_byte_val               ; A = len low byte; HL advances 2
-    ld c, a                         ; BC = length; DE = source; stack: [FN]
+    push de                         ; source address
+    call hex_word_val               ; DE = length
+    ld b, d
+    ld c, e                         ; BC = length
+    pop de                          ; DE = source; stack: [FN]
 @get_drive:
     call bdfs_get_drive
     jr z, @select_drive
@@ -373,10 +371,7 @@ monitor_bdfs_load:
     ld de, RAMSTART
     jr @get_drive
 @parse_addr_arg:
-    call hex_byte_val               ; A = addr high byte; HL advances 2
-    ld d, a
-    call hex_byte_val               ; A = addr low byte; HL advances 2
-    ld e, a                         ; DE = destination address
+    call hex_word_val               ; DE = destination address
 @get_drive:
     call bdfs_get_drive
     jr z, @select_drive

@@ -13,6 +13,7 @@
     EXTERN con_putchar
     EXTERN con_getchar
     EXTERN hex_byte_val
+    EXTERN hex_word_val
     EXTERN con_putchar_hex
     EXTERN WELCOME_MSG
     EXTERN BAD_CMD_MSG
@@ -224,14 +225,8 @@ _cmd_read:
     cp 0
     ; yes: no address argument, so skip to read row
     jr z, @row
-    ; parse first pair of characters
-    call hex_byte_val
-    ; load into upper byte of memory pointer
-    ld d,a
-    ; parse second pair of characters
-    call hex_byte_val
-    ; load into lower byte of memory pointer
-    ld e,a
+    ; parse address (1-4 hex digits) into memory pointer
+    call hex_word_val
 @row:
     ; initialise byte counter - each row will have this many bytes
     ld c, 0x10
@@ -276,14 +271,8 @@ _cmd_write:
     cp 0
     ; yes: no data
     jr z, @null
-    ; parse first pair of characters - address high
-    call hex_byte_val
-    ; load into upper byte of memory pointer
-    ld d,a
-    ; parse second pair of characters - address low
-    call hex_byte_val
-    ; load into lower byte of memory pointer
-    ld e,a
+    ; parse address (1-4 hex digits) into memory pointer
+    call hex_word_val
 @data:
     ; load character from buffer
     ld a,(hl)
@@ -318,15 +307,9 @@ _cmd_execute:
     cp 0
     ; yes - no data
     jp z, @exec_df
-    ; parse first pair of characters - address high
-    call hex_byte_val
-    ; load into upper byte of memory pointer
-    ld d,a
-    ; parse second pair of characters - address low
-    call hex_byte_val
-    ; load into lower byte of memory pointer
-    ld e,a
-    ld hl,de
+    ; parse address (1-4 hex digits) into memory pointer
+    call hex_word_val
+    ex de,hl
     ; execute from address
     jp (hl)
     ; start executing from default address

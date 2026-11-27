@@ -61,9 +61,9 @@ This behaviour has been found to work with VT100/ANSI terminal emulation, e.g. G
 
 Backspace for correcting a command is supported - back to the start of the current line. Hitting the escape key (\e) will cause everything on the current line to be ignored, and move to a new line and new prompt.
 
-Whitespace on a command is ignored. This allows for very compact commands, or for commands to be spaced out to make them easier to read.
+Spaces between a command and its arguments are optional. This allows for very compact commands, or for commands to be spaced out to make them easier to read.
 
-Values are entered in hexadecimal (no prefix or suffix) and upper or lower case letters may be used for these values.
+Values are entered in hexadecimal (no prefix or suffix) and upper or lower case letters may be used for these values. Addresses and lengths are 16-bit values of 1 to 4 digits, ended by a space or the end of the line, so `200` and `0200` are the same address. Data bytes are always 2 digits, and spaces between them are optional.
 
 There are a handful of commands, most of them use a single letter, and these single-letter commands are case-sensitive.
 
@@ -96,9 +96,9 @@ You can also specify a memory location as a parameter after the r command, this 
 
 As whitespace is ignored – “r001a” and “r 001a” are treated the same.
 
-You can alternatively specify just the upper address byte to start reading from:
+Leading zeros can be left out:
 
-    >r02
+    >r200
     0200: 64 0a 00 4e 6f 20 64 61 74 61 20 74 6f 20 77 72 
     >
 
@@ -106,7 +106,7 @@ You can alternatively specify just the upper address byte to start reading from:
 
 The e(x)ecute command causes the CPU to jump to and continue executing from a given address. In the example, the command is to execute from address zero, which is where Marvin starts, so Marvin initialises:
 
-    >r00
+    >r0
     0000: 31 ff ff c3 2a 00 db 00 cb 4f 20 fa db 01 c9 c5 
     >x0000
     MARVIN
