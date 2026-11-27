@@ -20,7 +20,7 @@
 
 ; spi_read: receive one byte, transmitting 0x00
 ; out: A = byte received
-; destroys: AF
+; destroys: F
 spi_read:
     xor a                       ; A = 0x00 (dummy transmit byte)
                                 ; fall through to spi_byte
@@ -28,7 +28,7 @@ spi_read:
 ; spi_byte: full-duplex SPI byte transfer
 ; in:  A = byte to transmit
 ; out: A = byte received
-; destroys: AF
+; destroys: F
 spi_byte:
     out (SPI_DATA), a
     nop

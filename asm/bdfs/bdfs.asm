@@ -102,7 +102,7 @@ bdfs_init:
 ; bdfs_set_drive: validate and record the active drive letter
 ; in:  A = drive letter ('A'-'F', upper or lower case)
 ; out: Z=ok; NZ=error, A=BDFS_ERR_BAD_DRIVE
-; destroys: AF
+; destroys: —
 bdfs_set_drive:
     and 0dfh                        ; fold lowercase to uppercase
     cp BDFS_FIRST_DRIVE
@@ -121,7 +121,7 @@ bdfs_set_drive:
 ; in:  —
 ; out: Z=ok, A = drive letter ('A'-'F')
 ;      NZ=no drive, A=BDFS_ERR_NO_DRIVE
-; destroys: AF
+; destroys: —
 bdfs_get_drive:
     ld a, (BDFS_DRIVE)
     or a
@@ -138,7 +138,7 @@ bdfs_get_drive:
 ; other things and therefore may disrupt the active slot.
 ; in:  A = drive letter ('A'-'F')
 ; out: Z=ok, NZ=error A=BDFS_ERR_NO_DEVICE
-; destroys: AF
+; destroys: —
 bdfs_select_drive:
     push bc
     push de
@@ -163,7 +163,7 @@ bdfs_select_drive:
 ; in:  HL = volume name string (null-terminated, max BDFS_VOL_NAME_LEN-1 chars), or 0 for default
 ; out: Z=ok (format succeeded)
 ;      NZ=error, A=BDFS_ERR_* code
-; destroys: AF
+; destroys: —
 bdfs_format:
     push bc
     push de
@@ -267,7 +267,7 @@ bdfs_format:
 ; in:  —
 ; out: Z=ok, HL = pointer to null-terminated volume name (in BDFS_HDR_BUF)
 ;      NZ=error, A=BDFS_ERR_NOT_FORMATTED
-; destroys: AF, HL
+; destroys: —
 bdfs_dir_open:
     push bc
     push de
@@ -303,7 +303,7 @@ bdfs_dir_open:
 ; in:  — (iterator state in _DIR_SCAN_OFST / _ACTIVE_COUNT, set by bdfs_dir_open)
 ; out: Z=ok, HL = pointer to entry (BDFS_ENT_BUF); check flags byte for deleted status
 ;      NZ=BDFS_ERR_END_OF_DIR, C = active entry count
-; destroys: AF, BC, HL
+; destroys: B
 bdfs_dir_next:
     push de
     xor a                           ; addr[23:16] = 0x00
@@ -346,7 +346,7 @@ bdfs_dir_next:
 ;      DE = source address in RAM
 ;      BC = length in bytes
 ; out: Z=ok, NZ=error (A=BDFS_ERR_*)
-; destroys: AF, HL, IX
+; destroys: HL, IX
 bdfs_file_write:
     ; Reject BC=0: flash_read with BC=0 underflows the loop counter to 0xFFFF and
     ; reads 65536 bytes, overwriting all RAM. Also _file_write_erase_sectors with B=0
@@ -413,7 +413,7 @@ bdfs_file_write:
 ; in:  BC = length, DE = source
 ; out: Z=ok; _FREE_ENTRY_OFFSET and _NEXT_FREE_SECTOR populated by scan
 ;      NZ+A=BDFS_ERR_*
-; destroys: AF, DE, HL, IX
+; destroys: DE, HL, IX
 _file_write_data:
     push bc                             ; [BC]        length
     push de                             ; [BC DE]     source
@@ -445,7 +445,7 @@ _file_write_data:
 ; in:  —
 ; out: Z=ok; _FREE_ENTRY_OFFSET = first empty slot, _NEXT_FREE_SECTOR = first free sector
 ;      NZ+A=BDFS_ERR_DIR_FULL (all 255 entry slots occupied)
-; destroys: AF, B, IX
+; destroys: B, IX
 _file_write_scan_dir:
     ld hl, 0x0000
     ld (_FREE_ENTRY_OFFSET), hl     ; = 0 (not yet found)
@@ -487,7 +487,7 @@ _file_write_scan_dir:
 ; in:  IX = flash byte offset of entry to read
 ; out: Z = occupied (active or deleted); _NEXT_FREE_SECTOR updated if active
 ;      NZ = empty entry (end of directory)
-; destroys: AF
+; destroys: A
 _file_write_scan_dir_entry:
     push bc
     push de
@@ -526,7 +526,7 @@ _file_write_scan_dir_entry:
 ; _file_write_device_full_check: check whether BC bytes fit in remaining device space
 ; in:  BC = file length in bytes
 ; out: Z=ok, B = sectors needed; NZ+A=BDFS_ERR_DISK_FULL
-; destroys: AF
+; destroys: —
 _file_write_device_full_check:
     push de
     push hl
@@ -567,7 +567,7 @@ _file_write_device_full_check:
 ; _file_write_erase_sectors: erase B sectors starting from _NEXT_FREE_SECTOR
 ; in:  B = sector count
 ; out: Z=ok, NZ+A=BDFS_ERR_ERASE_FAIL
-; destroys: AF, B, IX
+; destroys: B, IX
 _file_write_erase_sectors:
     ld a, b
     or a
@@ -589,7 +589,7 @@ _file_write_erase_sectors:
 ; _file_write_prog_pages: write BC bytes from DE to flash starting at _NEXT_FREE_SECTOR
 ; in:  BC = length, DE = source
 ; out: Z=ok, NZ+A=BDFS_ERR_WRITE_FAIL
-; destroys: AF, DE, HL
+; destroys: DE, HL
 _file_write_prog_pages:
     push bc                         ; preserve length for caller
     ld hl, (_NEXT_FREE_SECTOR)
@@ -641,7 +641,7 @@ _file_write_prog_pages:
 ;      BC = max_size (0 = no limit); BDFS_ERR_FILE_TOO_LARGE if file exceeds this
 ; out: Z=ok, BC = bytes loaded
 ;      NZ=error (A=BDFS_ERR_*)
-; destroys: AF, BC, DE, HL, IX
+; destroys: DE, HL, IX
 bdfs_file_read:
     call _find_file_entry                 ; HL=filename; Z=found, NZ=error (A=BDFS_ERR_*)
     jr nz, @error
@@ -678,7 +678,7 @@ bdfs_file_read:
 ; _verify_drive_formatted: read sector 0 header and verify BDFS magic bytes
 ; in:  —
 ; out: Z=ok (drive is formatted), NZ+A=BDFS_ERR_NOT_FORMATTED
-; destroys: AF
+; destroys: —
 _verify_drive_formatted:
     push bc
     push de
@@ -789,7 +789,7 @@ _parse_filename:
 
 ; _compare_name_fields: 11-byte memcmp of BDFS_ENT_BUF[0:10] vs _SRCH_BUF[0:10]
 ; out: Z=match, NZ=no match
-; destroys: AF
+; destroys: A
 _compare_name_fields:
     push bc
     push de
@@ -816,7 +816,7 @@ _compare_name_fields:
 ; assumes bdfs_select_drive has been called
 ; in:  HL = filename (null-terminated, case-sensitive, e.g. "HELLO.BIN")
 ; out: Z=ok, NZ=error (A=BDFS_ERR_*)
-; destroys: AF
+; destroys: —
 bdfs_file_delete:
     push ix                               ; protect caller's registers
     push bc
@@ -852,7 +852,7 @@ bdfs_file_delete:
 ; in:  HL = filename (null-terminated, case-sensitive, e.g. "HELLO.BIN")
 ; out: Z=found, BDFS_ENT_BUF = matching entry, IX = flash byte offset of entry
 ;      NZ, A = BDFS_ERR_FILE_NOT_FOUND or BDFS_ERR_NOT_FORMATTED
-; destroys: AF, IX
+; destroys: —
 _find_file_entry:
     push bc                               ; protect caller's registers
     push de
@@ -906,7 +906,7 @@ _find_file_entry:
 ; bdfs_get_err_msg: return pointer to error message string for a BDFS_ERR_* code
 ; in:  A = BDFS_ERR_* code
 ; out: HL = pointer to null-terminated message string, or 0 if no message for this code
-; destroys: AF, HL
+; destroys: AF
 bdfs_get_err_msg:
     cp BDFS_ERR_NO_DRIVE
     ld hl, _MSG_NO_DRIVE

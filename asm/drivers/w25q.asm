@@ -66,7 +66,7 @@ W25Q_CAP_128MBIT    EQU 0x18    ; W25Q128  - 16 MByte
 ; flash_has_device: check whether a W25Q device was detected when the slot was last selected
 ; in:  — (uses W25Q_ID_MFR cached by flash_select_slot)
 ; out: Z = W25Q device present, NZ = no device
-; destroys: AF
+; destroys: A
 flash_has_device:
     ld a, (W25Q_ID_MFR)
     cp W25Q_MFR_WINBOND
@@ -74,7 +74,7 @@ flash_has_device:
 
 ; flash_get_device_id: return JEDEC ID cached by the last flash_select_slot call
 ; out: A = manufacturer ID, B = memory type, C = capacity
-; destroys: AF, BC
+; destroys: F
 flash_get_device_id:
     ld a, (W25Q_ID_TYPE)
     ld b, a
@@ -85,7 +85,7 @@ flash_get_device_id:
 
 ; flash_read_jedec_id: read 3-byte JEDEC ID
 ; out: A = manufacturer ID, B = memory type, C = capacity
-; destroys: AF, BC, DE, HL
+; destroys: F, DE, HL
 flash_read_jedec_id:
     ld a, (W25Q_CS)             ; RAM var selected status for current slot
     out (SPI_CTRL), a
@@ -122,7 +122,7 @@ _flash_write_enable:
 
 ; _flash_poll_busy: poll status register until BUSY (bit 0) clears or timeout
 ; out: Z = done (not busy), NZ = timeout
-; destroys: AF, BC, DE
+; destroys: A, BC, DE
 _flash_poll_busy:
     ld de, W25Q_POLL_TIMEOUT
 @loop:
@@ -152,7 +152,7 @@ _flash_poll_busy:
 ;      DE = destination (RAM pointer)
 ;      BC = byte count
 ; out: DE = one past last byte written, BC = 0
-; destroys: AF, AF', BC, DE, HL
+; destroys: AF, AF', HL
 flash_read:
     ex af, af'                  ; A' = addr[23:16]; save BEFORE BC check clobbers A
     ld a, b
@@ -186,7 +186,7 @@ flash_read:
 ; flash_sector_erase: send Write Enable, erase a 4KB sector, poll until done
 ; in:  HL = sector number
 ; out: Z = ok, NZ = timeout
-; destroys: AF
+; destroys: A
 ;
 ; The W25Q sector erase command takes a 24-bit byte address as three bytes:
 ; addr[23:16], addr[15:8], addr[7:0]. Sectors are 4096-byte aligned so addr[7:0]
@@ -227,7 +227,7 @@ flash_sector_erase:
 ;      BC = byte count (must be ≤ remaining bytes in 256-byte page)
 ; out: Z = ok, NZ = timeout
 ;      DE = one past last byte written (caller may use this to chain page writes)
-; destroys: AF, AF'
+; destroys: A, AF'
 flash_page_program:
     push bc
     push hl
@@ -284,7 +284,7 @@ flash_select_slot:
 ; flash_get_device_name: return name string for the cached device
 ; in:  — (uses W25Q_ID_CAP cache populated by flash_select_slot)
 ; out: HL = pointer to null-terminated device name string
-; destroys: AF, BC, HL
+; destroys: AF, BC
 flash_get_device_name:
     call flash_get_device_id         ; C = cap
     ld a, c
@@ -309,7 +309,7 @@ flash_get_device_name:
 ; flash_get_capacity_mb: return device capacity in megabytes
 ; in:  — (uses W25Q_ID_CAP cache populated by flash_select_slot)
 ; out: A = capacity in MB
-; destroys: AF, BC
+; destroys: F, BC
 flash_get_capacity_mb:
     call flash_get_device_id         ; C = cap
     ld a, c
@@ -327,7 +327,7 @@ flash_get_capacity_mb:
 ; flash_get_sector_count: return total 4KB sector count for the current device
 ; in:  — (uses W25Q_ID_CAP cached by flash_select_slot)
 ; out: HL = sector count (256 for W25Q80, 512 for W25Q16, 1024 for W25Q32, ...)
-; destroys: AF, BC, HL
+; destroys: AF, BC
 flash_get_sector_count:
     ld a, (W25Q_ID_CAP)
     sub W25Q_CAP_8MBIT          ; A = shift count (0 for W25Q80, 1 for W25Q16, ...)
@@ -345,7 +345,7 @@ flash_get_sector_count:
 ; in:  HL = byte count - max 0xF000 = 61440; files longer than this will overflow silently
 ;      (bdfs_file_write enforces this limit — remove that guard if this is fixed)
 ; out: A  = ceil(HL / W25Q_SECTOR_SIZE)
-; destroys: AF, DE, HL
+; destroys: F, DE, HL
 ;
 ; NOTE this function is fixed to the sector size being 2^12=4096
 ;       Also this calculation effectively limits the max file size to 0xF000 = 61440 
@@ -371,7 +371,7 @@ flash_bytes_to_sectors:
 ; flash_sector_to_addr: convert a sector number to a 24-bit flash byte address in A:HL form
 ; in:  HL = sector number
 ; out: A  = addr[23:16], HL = addr[15:0] (H = addr[15:8], L = 0)
-; destroys: AF, HL
+; destroys: F
 ;
 ; byte_addr = sector_num << 12. Split as A:HL for flash_read / flash_page_program:
 ;   addr[23:8] = sector_num << 4 (four add hl,hl); then A=H (addr[23:16]),

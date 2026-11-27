@@ -26,7 +26,7 @@
 
 ; spi_read: receive one byte, transmitting 0x00
 ; out: A = byte received (unreliable - see TODO above)
-; destroys: AF, B, D
+; destroys: F, B, D
 spi_read:
     xor a                       ; A = 0x00 (dummy transmit byte)
                                 ; fall through to spi_byte
@@ -35,7 +35,7 @@ spi_read:
 ; TODO: MISO is not sampled - returned byte is always 0. See file header.
 ; in:  A = byte to transmit
 ; out: A = 0 (received byte - unreliable until TODO is fixed)
-; destroys: AF, B, D
+; destroys: F, B, D
 spi_byte:
     ld b, 8
 @loop:

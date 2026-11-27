@@ -36,7 +36,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ; Assert RA8875 RESET (active low via GPIO)
-; Destroys: AF
+; Destroys: —
 ra8875_reset_assert:
     push af
     ld a,GPO_RESET_STATE
@@ -46,7 +46,7 @@ ra8875_reset_assert:
 
 
 ; Deassert RA8875 RESET (release)
-; Destroys: AF
+; Destroys: —
 ra8875_reset_deassert:
     push af
     ld a,GPO_INACTIVE_STATE
@@ -56,7 +56,7 @@ ra8875_reset_deassert:
 
 
 ; Assert chip select (CS active/low)
-; Destroys: AF
+; Destroys: —
 ra8875_cs_start:
     push af
     ld a,GPO_ACTIVE_STATE
@@ -66,7 +66,7 @@ ra8875_cs_start:
 
 
 ; Deassert chip select (CS inactive/high)
-; Destroys: AF
+; Destroys: —
 ra8875_cs_end:
     push af
     ld a,GPO_INACTIVE_STATE
@@ -77,12 +77,12 @@ ra8875_cs_end:
 
 ; Write a byte over SPI
 ; Input: A = byte to send
-; Destroys: AF
+; Destroys: AF, B, D
 ra8875_write:
     jp spi_byte             ; trampoline - pure tail call, no local logic
 
 ; Read a byte over SPI (transmits 0x00, returns received byte)
 ; Output: A = byte received
-; Destroys: AF
+; Destroys: F, B, D
 ra8875_read:
     jp spi_read             ; trampoline - pure tail call, no local logic

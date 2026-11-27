@@ -43,7 +43,7 @@ RA8875_SPI_SELECT_0 equ 0xFD       ; bit 1 low = SPI0 selected
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ; Assert RA8875 RESET (active low via SPI control register)
-; Destroys: AF
+; Destroys: —
 ra8875_reset_assert:
     push af
     ld a,RA8875_SPI_RESET
@@ -53,7 +53,7 @@ ra8875_reset_assert:
 
 
 ; Deassert RA8875 RESET (release)
-; Destroys: AF
+; Destroys: —
 ra8875_reset_deassert:
     push af
     ld a,RA8875_SPI_IDLE
@@ -63,7 +63,7 @@ ra8875_reset_deassert:
 
 
 ; Assert SPI0 chip select
-; Destroys: AF
+; Destroys: —
 ra8875_cs_start:
     push af
     ld a,RA8875_SPI_SELECT_0
@@ -73,7 +73,7 @@ ra8875_cs_start:
 
 
 ; Deassert SPI0 chip select
-; Destroys: AF
+; Destroys: —
 ra8875_cs_end:
     push af
     ld a,RA8875_SPI_IDLE
@@ -90,6 +90,6 @@ ra8875_write:
 
 ; Read a byte over SPI (transmits 0x00, returns received byte)
 ; Output: A = byte received
-; Destroys: AF
+; Destroys: F
 ra8875_read:
     jp spi_read             ; trampoline - pure tail call, no local logic
