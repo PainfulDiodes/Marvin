@@ -2,7 +2,6 @@
     PUBLIC BAD_CMD_MSG
     PUBLIC CMD_W_NULL_MSG
     PUBLIC HELP_MSG
-    PUBLIC BDFS_HELP_MSG
 
 WELCOME_MSG:
                 defm "MARVIN "
@@ -23,15 +22,18 @@ HELP_MSG:
                 db "w <addr> <data>            write memory\n"
                 db "x [addr]                   execute (default 8000)\n"
                 db ":                          load Intel HEX\n"
+    IFDEF INCLUDE_BASIC
                 db "b / B                      BASIC cold / warm start\n"
+    ENDIF
                 db ";                          comment (ignored)\n"
-                db "?                          this help\n",0
-
-BDFS_HELP_MSG:
+                db "?                          this help\n"
+    IFDEF HAS_FLASH
                 db "@A-F                       select drive\n"
                 db "d                          directory (active + deleted count)\n"
                 db "D                          directory (all entries inc deleted)\n"
                 db "f [name]                   format drive\n"
                 db "s <n.ext> [<addr> [<len>]] save to file\n"
                 db "l <n.ext> [<addr>]         load from file\n"
-                db "e <n.ext>                  delete file\n",0
+                db "e <n.ext>                  delete file\n"
+    ENDIF
+                db 0

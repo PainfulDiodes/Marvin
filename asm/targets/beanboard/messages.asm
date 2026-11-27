@@ -2,7 +2,6 @@
     PUBLIC BAD_CMD_MSG
     PUBLIC CMD_W_NULL_MSG
     PUBLIC HELP_MSG
-    PUBLIC BDFS_HELP_MSG
 
 WELCOME_MSG:
                 db "PainfulDiodes\n"
@@ -19,7 +18,12 @@ CMD_W_NULL_MSG:
 
 HELP_MSG:
                 db "r=read w=write x=exec\n"
-                db ":=hex b/B=BASIC ;=comment ?=help\n",0
-
-BDFS_HELP_MSG:
-                db "@=drive d=dir D=dir-all f=fmt s=save\n",0
+    IFDEF INCLUDE_BASIC
+                db ":=hex b/B=BASIC ;=comment ?=help\n"
+    ELSE
+                db ":=hex ;=comment ?=help\n"
+    ENDIF
+    IFDEF HAS_FLASH
+                db "@=drive d=dir D=dir-all f=fmt s=save\n"
+    ENDIF
+                db 0

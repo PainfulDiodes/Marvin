@@ -34,7 +34,6 @@
     EXTERN monitor_bdfs_save
     EXTERN monitor_bdfs_load
     EXTERN monitor_bdfs_delete
-    EXTERN BDFS_HELP_MSG
     ENDIF
 
 ; ****************************************************
@@ -392,11 +391,7 @@ _cmd_basic_warm:
 
 ; ? = show command summary
 _cmd_help:
-    ld hl, HELP_MSG
+    ld hl, HELP_MSG             ; sections for optional features are built in only when present
     call con_puts
-    IFDEF HAS_FLASH
-    ld hl, BDFS_HELP_MSG
-    call con_puts
-    ENDIF
     cp a                ; Z = success
     ret
