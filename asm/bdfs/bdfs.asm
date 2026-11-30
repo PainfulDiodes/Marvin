@@ -160,7 +160,8 @@ bdfs_select_drive:
 
 ; bdfs_format: erase sector 0 of the current drive and write a BDFS directory header
 ; assumes bdfs_select_drive has been called
-; in:  HL = volume name string (null-terminated, max BDFS_VOL_NAME_LEN-1 chars), or 0 for default
+; in:  HL = volume name string (null-terminated, max BDFS_VOL_NAME_LEN-1 chars, either case;
+;      letters are converted to upper case), or 0 for default
 ; out: Z=ok (format succeeded)
 ;      NZ=error, A=BDFS_ERR_* code
 ; destroys: —
@@ -192,6 +193,7 @@ bdfs_format:
     ld a, (hl)
     or a
     jr z, @name_null_fill              ; end of source: null-fill remaining
+    call _name_upcase
     ld (de), a
     inc hl
     inc de
@@ -789,7 +791,7 @@ _parse_filename:
     pop af
     ret
 
-; _name_upcase: convert a file name character to upper case
+; _name_upcase: convert a file or volume name character to upper case
 ; in:  A = character
 ; out: A = character, with a-z converted to A-Z
 ; destroys: F
