@@ -636,7 +636,7 @@ _file_write_prog_pages:
 
 ; bdfs_file_read: read a named file from the current drive into RAM
 ; assumes bdfs_select_drive has been called
-; in:  HL = filename (null-terminated, case-sensitive, e.g. "HELLO.TXT")
+; in:  HL = filename (null-terminated, either case, e.g. "HELLO.TXT")
 ;      DE = destination address
 ;      BC = max_size (0 = no limit); BDFS_ERR_FILE_TOO_LARGE if file exceeds this
 ; out: Z=ok, BC = bytes loaded
@@ -706,7 +706,7 @@ _verify_drive_formatted:
     ret
 
 ; _parse_filename: parse 8.3 filename string into a caller-supplied buffer
-; in:  HL = null-terminated filename (e.g. "HELLO.TXT"); case-sensitive, stored verbatim
+; in:  HL = null-terminated filename (e.g. "HELLO.TXT"), in either case; letters are converted to upper case
 ;      IX = destination buffer (must hold BDFS_NAME_LEN + BDFS_EXT_LEN = 11 bytes)
 ; out: (IX+0)..(IX+7) = name space-padded to 8, (IX+8)..(IX+10) = ext space-padded to 3
 ; destroys: —
@@ -725,6 +725,7 @@ _parse_filename:
     jr z, @name_end                 ; null: end of string before name full
     cp '.'
     jr z, @dot                      ; dot: switch to ext
+    call _name_upcase
     ld (de), a
     inc hl
     inc de
@@ -769,6 +770,7 @@ _parse_filename:
     ld a, (hl)
     or a
     jr z, @ext_fill                 ; null: space-fill remaining ext
+    call _name_upcase
     ld (de), a
     inc hl
     inc de
@@ -785,6 +787,18 @@ _parse_filename:
     pop de
     pop bc
     pop af
+    ret
+
+; _name_upcase: convert a file name character to upper case
+; in:  A = character
+; out: A = character, with a-z converted to A-Z
+; destroys: F
+_name_upcase:
+    cp 'a'
+    ret c                           ; below 'a'
+    cp 'z'+1
+    ret nc                          ; above 'z'
+    sub 'a'-'A'
     ret
 
 ; _compare_name_fields: 11-byte memcmp of BDFS_ENT_BUF[0:10] vs _SRCH_BUF[0:10]
@@ -814,7 +828,7 @@ _compare_name_fields:
 ; Programs the flags byte from 0x01 (active) to 0x00 (deleted) — NOR-flash compatible (bit 1→0).
 ; The directory entry is not erased; the sector space is not reclaimed.
 ; assumes bdfs_select_drive has been called
-; in:  HL = filename (null-terminated, case-sensitive, e.g. "HELLO.BIN")
+; in:  HL = filename (null-terminated, either case, e.g. "HELLO.BIN")
 ; out: Z=ok, NZ=error (A=BDFS_ERR_*)
 ; destroys: —
 bdfs_file_delete:
@@ -849,7 +863,7 @@ bdfs_file_delete:
     ret
 
 ; _find_file_entry: locate a named file's directory entry on the current drive
-; in:  HL = filename (null-terminated, case-sensitive, e.g. "HELLO.BIN")
+; in:  HL = filename (null-terminated, either case, e.g. "HELLO.BIN")
 ; out: Z=found, BDFS_ENT_BUF = matching entry, IX = flash byte offset of entry
 ;      NZ, A = BDFS_ERR_FILE_NOT_FOUND or BDFS_ERR_NOT_FORMATTED
 ; destroys: —
