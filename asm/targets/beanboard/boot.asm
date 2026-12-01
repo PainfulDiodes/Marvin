@@ -28,6 +28,6 @@ _boot:
     or c
     jr nz,@lcd_init_delay
     call console_select
-    xor a
-    ld (CAPS_LOCK_STATE),a      ; ensure caps off at startup
+    ld a,1
+    ld (CAPS_LOCK_STATE),a      ; caps lock on at startup: BASIC keywords need capitals
     jp marvin_coldstart

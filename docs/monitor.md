@@ -51,6 +51,8 @@ When BeanZee is reset it responds with a Marvin welcome message and a prompt, si
 
 *Using BeanBoard, either the BeanZee USB or the BeanBoard keyboard and display can be used for the console. The default console input/output for BeanBoard is the keyboard and LCD display. Holding down the BeanBoard Shift key when resetting BeanZee will switch to using the USB for the console, and holding down Ctrl will switch to using the BeanBoard keyboard/display. Resetting without either key keeps the console that was in use before the reset; after power-up it is the BeanBoard keyboard/display.*
 
+*On BeanBoard and BeanDeck, caps lock is on after power-up and after a reset, since BASIC keywords must be typed in capitals; monitor commands work in either case. On BeanDeck the cursor is white while caps lock is on and green while it is off.*
+
 Marvin interprets inputs character-by-character, echoing each character back to the console, and waits for a carriage return character (\r) before processing a command. 
 
 Newline (\n) characters are also interpreted as an end-of-command, and so a \r\n combination will result in an additional empty command. This is harmless, but will be visible as an additional prompt line.

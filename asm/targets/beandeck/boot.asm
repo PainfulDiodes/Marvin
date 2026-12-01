@@ -13,6 +13,7 @@
     EXTERN CONSOLE_STATUS, CONSOLE_STATUS_USB ; console_select - force USB fallback
     EXTERN ra8875_initialise    ; ra8875.asm - display init
     EXTERN ra8875_console_init  ; console.asm (ra8875-z80-repo) - console state init
+    EXTERN ra8875_console_set_cursor_colour ; console.asm (ra8875-z80-repo) - cursor colour
 ;
 _boot:
     ld bc,0x0D00                ; power-up debounce delay (~12ms at 10MHz)
@@ -22,8 +23,8 @@ _boot:
     ld a,b
     or c
     jr nz,@powerup
-    xor a
-    ld (CAPS_LOCK_STATE),a      ; ensure caps off at startup
+    ld a,1
+    ld (CAPS_LOCK_STATE),a      ; caps lock on at startup: BASIC keywords need capitals
     ld b,3                      ; up to 3 init attempts
 @ra8875_init:
     call ra8875_initialise      ; ra8875_initialise preserves BC
@@ -32,6 +33,8 @@ _boot:
     jr @ra8875_failed           ; all attempts failed: fall back to USB console
 @ra8875_ok:
     call ra8875_console_init
+    ld a,RA8875_COL_WHITE       ; cursor colour shows caps lock on
+    call ra8875_console_set_cursor_colour
     call console_select
     jp marvin_coldstart
 @ra8875_failed:
