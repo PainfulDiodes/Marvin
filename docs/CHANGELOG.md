@@ -19,6 +19,7 @@ Drivers
 Console
 
 * Caps lock is on after power-up and after a reset on beanboard and beandeck, since BBC BASIC keywords must be typed in capitals; on beandeck the cursor starts white to show it
+* `b` turns caps lock on when starting BASIC, in case it has been switched off
 * The console selection is kept over a reset (a magic number in RAM tells a reset from a power-up): Shift-Reset selects USB, Ctrl-Reset the keyboard and display, and a plain reset keeps the previous console. After power-up it is the keyboard and display, as before
 * `key_modifiers` (ABI `0x0067`) also reports Ctrl (`MOD_KEY_CONTROL`)
 * beandeck monitor-only builds now boot the same way as the BASIC builds: a shorter power-up delay, up to 3 RA8875 init attempts, and the USB console if they all fail

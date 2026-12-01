@@ -23,6 +23,9 @@
     EXTERN BASIC_PROMPT_MSG
     EXTERN START
     EXTERN WARM
+    IFDEF HAS_RA8875
+    EXTERN ra8875_console_set_cursor_colour
+    ENDIF
     ENDIF
     IFDEF HAS_FLASH
     EXTERN bdfs_init
@@ -384,11 +387,15 @@ _cmd_load:
 _BASIC_MAGIC_VALUE equ 0x4142           ; "BA" in memory
 
 _cmd_basic:
+    IFDEF HAS_KEYBOARD
+    call _basic_caps_on
+    ENDIF
+@skip_space:
     ld a,(hl)
     cp ' '
     jr nz,@check_cold
     inc hl
-    jr _cmd_basic                       ; skip spaces before an argument
+    jr @skip_space                      ; skip spaces before an argument
 @check_cold:
     cp '*'
     jr z,@cold                          ; b*: force a cold start
@@ -407,6 +414,25 @@ _cmd_basic:
     ld a,CHAR_LF
     call con_putchar
     jp START
+
+    IFDEF HAS_KEYBOARD
+; _basic_caps_on: turn caps lock on for BASIC, whose keywords must be typed in capitals,
+; in case it has been switched off; on beandeck the cursor turns white to match
+; destroys: AF
+_basic_caps_on:
+    ld a,1
+    ld (CAPS_LOCK_STATE),a
+    IFDEF HAS_RA8875
+    ; only the local console shows the cursor; on USB the TFT isn't in use, and may have failed to start
+    ld a,(CONSOLE_STATUS)
+    cp CONSOLE_STATUS_BEANBOARD
+    ret nz
+    ld a,RA8875_COL_WHITE
+    jp ra8875_console_set_cursor_colour ; preserves all registers
+    ELSE
+    ret
+    ENDIF
+    ENDIF
 
     ENDIF
 

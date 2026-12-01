@@ -199,5 +199,7 @@ After that, `b` does a warm start, resuming the existing program and variables, 
 
 `b*` always does a cold start. Use it if memory used by BASIC has been overwritten, for example by running your own program at 0x8000, as a warm start would then fail.
 
+On BeanBoard and BeanDeck, `b` also turns caps lock on, in case it has been switched off, since BASIC keywords must be typed in capitals. Returning to the monitor leaves caps lock as it is.
+
 ## BeanZeeBytes
 Example programs that can be loaded and run on BeanZee can be found in [BeanZeeBytes](https://github.com/PainfulDiodes/BeanZeeBytes).
