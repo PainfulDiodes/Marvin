@@ -43,9 +43,9 @@ key_readchar:
     jp z,@scan_loop
     ld de,_QWERTY_KEYMAP_U
 @scan_loop:
-    call _key_rowscan
+    call _key_row_scan
     ; ASCII returned in A, or 0
-    call _key_colscan
+    call _key_column_scan
     cp 0
     jp z,@scan_loop_next        ; no key this row
     cp QWERTY_CAPS
@@ -104,7 +104,7 @@ _key_debounce_delay:
 ; C contains row count,
 ; HL contains a pointer to the old value.
 ; return value in A
-_key_rowscan:                       
+_key_row_scan:                      
     ; preserve registers
     push de                     
     ; fetch previous value for comparison
@@ -138,9 +138,9 @@ key_modifiers:
     ; get column values
     in a,(KEYSCAN_IN)
     and _SHIFT_COL
-    jr z,@ctrl
+    jr z,@control
     ld b,MOD_KEY_SHIFT
-@ctrl:
+@control:
     ; output row strobe
     ld a,_CTRL_ROW
     out (KEYSCAN_OUT),a
@@ -157,7 +157,7 @@ key_modifiers:
 ; A contains row bitmap representing new keystrokes,  
 ; DE contains a pointer to the ASCII map for the row - which is incremented in the subroutine
 ; first printable character returned in A
-_key_colscan:
+_key_column_scan:
     ; preserve registers
     push bc
     ; initialise col bit mask - only 1 bit is ever set at a time - it is shifted from bit 0 to bit 7

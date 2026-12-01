@@ -7,7 +7,7 @@
 
     PUBLIC marvin_coldstart
     PUBLIC marvin_warmstart
-    PUBLIC mon_dispatch
+    PUBLIC monitor_dispatch
 
     EXTERN con_puts
     EXTERN con_putchar
@@ -64,7 +64,7 @@ marvin_warmstart:
 
 _monitor_loop:
     ; point HL to the beginning of the input buffer
-    ld hl,CMD_BUFFER
+    ld hl,COMMAND_BUFFER
     IFDEF HAS_FLASH
     call bdfs_get_drive
     jr nz, @no_drive
@@ -94,7 +94,7 @@ _monitor_loop:
     jr z,@echo_end
     ; buffer full? the last byte is kept for the terminator
     push hl
-    ld bc,CMD_BUFFER+CMD_BUFFER_LEN-1
+    ld bc,COMMAND_BUFFER+COMMAND_BUFFER_LEN-1
     or a                    ; clear carry flag (A unchanged)
     sbc hl,bc               ; sets Z if HL is at the last byte
     pop hl
@@ -116,9 +116,9 @@ _monitor_loop:
     jr @end
 @backspace:
     ; don't move pointer back if already at start of buffer
-    ld bc,CMD_BUFFER
+    ld bc,COMMAND_BUFFER
     or a                    ; clear carry flag
-    sbc hl,bc               ; HL - CMD_BUFFER; sets Z if at start
+    sbc hl,bc               ; HL - COMMAND_BUFFER; sets Z if at start
     jr z,@backspace_at_start  ; at start: don't echo, don't move
     dec hl                  ; move pointer back one position
     add hl,bc               ; restore HL
@@ -130,7 +130,7 @@ _monitor_loop:
     call con_putchar
     jr @next_character
 @backspace_at_start:
-    add hl,bc               ; restore HL (= CMD_BUFFER)
+    add hl,bc               ; restore HL (= COMMAND_BUFFER)
     jr @next_character
     ; do escape
 @escape:
@@ -144,8 +144,8 @@ _monitor_loop:
     ld a,0
     ; add terminator to end of buffer
     ld(hl),a
-    ld hl,CMD_BUFFER
-    call mon_dispatch
+    ld hl,COMMAND_BUFFER
+    call monitor_dispatch
     jp _monitor_loop
 
 ; process command from buffer
@@ -155,13 +155,13 @@ _monitor_loop:
 ; Called from the main loop, and from BASIC's OSCLI for * commands.
 ; It has no ret of its own on the command paths: it jumps (jp, not
 ; call) to the command routine, and the command's ret returns
-; directly to mon_dispatch's caller. Each command therefore sets
+; directly to monitor_dispatch's caller. Each command therefore sets
 ; Z/NZ itself before its ret. Exceptions (which don't leak stack):
 ; - x hands control to the program: its ret returns to the caller,
 ;   or it can jump to MARVIN_WARMSTART, which resets SP
 ; - b enters BASIC, which sets its own SP (from HIMEM); BYE
 ;   returns via marvin_warmstart, which resets SP
-mon_dispatch:
+monitor_dispatch:
 @skip_space:
     ; load character from buffer
     ld a,(hl)
@@ -220,7 +220,7 @@ mon_dispatch:
     call con_puts
     ld a,' '
     call con_putchar
-    ld hl,CMD_BUFFER
+    ld hl,COMMAND_BUFFER
     call con_puts
     ld a,CHAR_LF
     call con_putchar

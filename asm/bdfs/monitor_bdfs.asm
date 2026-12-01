@@ -37,7 +37,7 @@
     EXTERN BDFS_SECTOR_SIZE
 
 ; monitor_bdfs_format: 'f' command — confirm and format the current drive
-; in:  HL = pointer into CMD_BUFFER past 'f' (optional volume name arg follows)
+; in:  HL = pointer into COMMAND_BUFFER past 'f' (optional volume name arg follows)
 ; out: — (all output already printed)
 ; destroys: AF, BC, DE, HL
 monitor_bdfs_format:
@@ -51,7 +51,7 @@ monitor_bdfs_format:
     call bdfs_get_drive
     jr z, @confirm
     pop hl                           ; discard name ptr
-    call _bdfs_cmd_error             ; A = BDFS_ERR_NO_DRIVE from bdfs_get_drive
+    call _bdfs_command_error         ; A = BDFS_ERR_NO_DRIVE from bdfs_get_drive
     ret
 @confirm:
     ld b, a                          ; save drive letter
@@ -84,7 +84,7 @@ monitor_bdfs_format:
     call bdfs_select_drive
     jr z, @has_device
     pop hl                           ; discard vol name ptr
-    call _bdfs_cmd_error             ; A = BDFS_ERR_NO_DEVICE from bdfs_select_drive
+    call _bdfs_command_error         ; A = BDFS_ERR_NO_DEVICE from bdfs_select_drive
     ret
 @has_device:
     ld hl, _MSG_FORMAT_PRE
@@ -97,7 +97,7 @@ monitor_bdfs_format:
     pop hl                           ; restore vol name ptr
     call bdfs_format
     jr z, @completed
-    call _bdfs_cmd_error
+    call _bdfs_command_error
     ret
 @completed:
     ld hl, _MSG_FORMAT_OK
@@ -111,7 +111,7 @@ monitor_bdfs_format:
 
 ; monitor_bdfs_dir: 'd' command — list active directory entries; deleted count at end
 ;      'd*' lists every entry, including deleted ones (_monitor_bdfs_dir_all)
-; in:  HL = pointer into CMD_BUFFER past 'd'
+; in:  HL = pointer into COMMAND_BUFFER past 'd'
 ; out: — (all output already printed)
 ; destroys: AF, BC, DE, HL
 monitor_bdfs_dir:
@@ -205,17 +205,17 @@ _monitor_bdfs_dir_all:
 _dir_common_open:
     call bdfs_get_drive
     jr z, @has_drive
-    call _bdfs_cmd_error
+    call _bdfs_command_error
     ret
 @has_drive:
     call bdfs_select_drive
     jr z, @selected
-    call _bdfs_cmd_error
+    call _bdfs_command_error
     ret
 @selected:
     call bdfs_dir_open
     jr z, @opened
-    call _bdfs_cmd_error
+    call _bdfs_command_error
     ret
 @opened:
     call _print_device_info        ; HL = vol name from bdfs_dir_open; preserves HL
@@ -226,18 +226,18 @@ _dir_common_open:
     ret
 
 ; monitor_bdfs_drive: '@' command — select drive A-F
-; in:  HL = pointer to drive letter char in CMD_BUFFER
+; in:  HL = pointer to drive letter char in COMMAND_BUFFER
 ; out: — (error message printed on invalid input)
 ; destroys: AF
 monitor_bdfs_drive:
     ld a, (hl)
     call bdfs_set_drive
     ret z
-    call _bdfs_cmd_error            ; A = BDFS_ERR_BAD_DRIVE from bdfs_set_drive
+    call _bdfs_command_error        ; A = BDFS_ERR_BAD_DRIVE from bdfs_set_drive
     ret
 
 ; monitor_bdfs_save: 's' command — save a region of RAM to the current drive as a named file
-; in:  HL = pointer to CMD_BUFFER
+; in:  HL = pointer to COMMAND_BUFFER
 ; Syntax:  s <name.ext> [<hex-address> [<hex-length>]]
 ; Example: s HELLO.BAS 8000 0400
 ; Defaults: address=RAMSTART (8000), length=BDFS_SECTOR_SIZE (1000)
@@ -256,40 +256,40 @@ monitor_bdfs_save:
 @scan_name:
     ld a, (hl)
     or a
-    jr z, @default_addr           ; null with no space: filename only, use defaults
+    jr z, @default_address        ; null with no space: filename only, use defaults
     cp ' '
     jr z, @name_end
     inc hl
     jr @scan_name
 @name_end:
-    ld (hl), 0                      ; null-terminate filename in CMD_BUFFER
+    ld (hl), 0                      ; null-terminate filename in COMMAND_BUFFER
     inc hl
-@find_addr_arg:
+@find_address_argument:
     ld a, (hl)
     or a
-    jr z, @default_addr             ; no address — use RAMSTART
+    jr z, @default_address          ; no address — use RAMSTART
     cp ' '
-    jr nz, @parse_addr_arg
+    jr nz, @parse_address_argument
     inc hl
-    jr @find_addr_arg
-@default_addr:
+    jr @find_address_argument
+@default_address:
     ld de, RAMSTART
     ld bc, BDFS_SECTOR_SIZE
     jr @get_drive
-@parse_addr_arg:
+@parse_address_argument:
     call hex_word_val               ; DE = source address
-@find_len_arg:
+@find_length_argument:
     ld a, (hl)
     or a
-    jr z, @default_len              ; no length — use sector size
+    jr z, @default_length           ; no length — use sector size
     cp ' '
-    jr nz, @parse_len_arg
+    jr nz, @parse_length_argument
     inc hl
-    jr @find_len_arg
-@default_len:
+    jr @find_length_argument
+@default_length:
     ld bc, BDFS_SECTOR_SIZE
     jr @get_drive
-@parse_len_arg:
+@parse_length_argument:
     push de                         ; source address
     call hex_word_val               ; DE = length
     ld b, d
@@ -299,19 +299,19 @@ monitor_bdfs_save:
     call bdfs_get_drive
     jr z, @select_drive
     pop hl                          ; discard filename ptr
-    call _bdfs_cmd_error            ; A = BDFS_ERR_NO_DRIVE from bdfs_get_drive
+    call _bdfs_command_error        ; A = BDFS_ERR_NO_DRIVE from bdfs_get_drive
     ret
 @select_drive:
     call bdfs_select_drive
     jr z, @execute
     pop hl                          ; discard filename ptr
-    call _bdfs_cmd_error            ; A = BDFS_ERR_NO_DEVICE from bdfs_select_drive
+    call _bdfs_command_error        ; A = BDFS_ERR_NO_DEVICE from bdfs_select_drive
     ret
 @execute:
     pop hl                          ; HL = filename ptr
     call bdfs_file_write            ; HL=filename, DE=source, BC=length; Z=ok NZ=error; preserves BC, DE
     jr z, @done
-    call _bdfs_cmd_error
+    call _bdfs_command_error
     ret
 @done:
     ld hl, _MSG_SAVED
@@ -340,7 +340,7 @@ monitor_bdfs_save:
     ret
 
 ; monitor_bdfs_load: 'l' command — load a named file from the current drive into RAM
-; in:  HL = pointer into CMD_BUFFER past 'l'
+; in:  HL = pointer into COMMAND_BUFFER past 'l'
 ; Syntax:  l <name.ext> [<hex-address>]
 ; Example: l HELLO.BAS 8000
 ; Default: address = RAMSTART
@@ -359,38 +359,38 @@ monitor_bdfs_load:
 @scan_name:
     ld a, (hl)
     or a
-    jr z, @default_addr             ; null with no space: filename only, use default
+    jr z, @default_address          ; null with no space: filename only, use default
     cp ' '
     jr z, @name_end
     inc hl
     jr @scan_name
 @name_end:
-    ld (hl), 0                      ; null-terminate filename in CMD_BUFFER
+    ld (hl), 0                      ; null-terminate filename in COMMAND_BUFFER
     inc hl
-@find_addr_arg:
+@find_address_argument:
     ld a, (hl)
     or a
-    jr z, @default_addr             ; no address — use RAMSTART
+    jr z, @default_address          ; no address — use RAMSTART
     cp ' '
-    jr nz, @parse_addr_arg
+    jr nz, @parse_address_argument
     inc hl
-    jr @find_addr_arg
-@default_addr:
+    jr @find_address_argument
+@default_address:
     ld de, RAMSTART
     jr @get_drive
-@parse_addr_arg:
+@parse_address_argument:
     call hex_word_val               ; DE = destination address
 @get_drive:
     call bdfs_get_drive
     jr z, @select_drive
     pop hl                          ; discard filename ptr
-    call _bdfs_cmd_error
+    call _bdfs_command_error
     ret
 @select_drive:
     call bdfs_select_drive
     jr z, @execute
     pop hl                          ; discard filename ptr
-    call _bdfs_cmd_error
+    call _bdfs_command_error
     ret
 @execute:
     pop hl                          ; HL = filename ptr
@@ -399,7 +399,7 @@ monitor_bdfs_load:
     call bdfs_file_read             ; HL=filename, DE=dest, BC=max_size; Z=ok BC=bytes, NZ=error A=BDFS_ERR_*
     jr z, @done
     pop de                          ; balance stack
-    call _bdfs_cmd_error
+    call _bdfs_command_error
     ret
 @done:
     pop de                          ; restore original dest addr for confirmation message
@@ -429,7 +429,7 @@ monitor_bdfs_load:
     ret
 
 ; monitor_bdfs_delete: 'e' erase command — soft-delete a named file from the current drive
-; in:  HL = pointer into CMD_BUFFER past 'e'
+; in:  HL = pointer into COMMAND_BUFFER past 'e'
 ; Syntax:  e <name.ext>
 ; Example: e HELLO.BIN
 ; out: — (all output already printed)
@@ -453,25 +453,25 @@ monitor_bdfs_delete:
     inc hl
     jr @scan_name
 @name_end:
-    ld (hl), 0                        ; null-terminate filename in CMD_BUFFER (trim trailing space)
+    ld (hl), 0                        ; null-terminate filename in COMMAND_BUFFER (trim trailing space)
 @get_drive:
     call bdfs_get_drive
     jr z, @select_drive
     pop hl                            ; discard filename ptr
-    call _bdfs_cmd_error
+    call _bdfs_command_error
     ret
 @select_drive:
     call bdfs_select_drive
     jr z, @execute
     pop hl                            ; discard filename ptr
-    call _bdfs_cmd_error
+    call _bdfs_command_error
     ret
 @execute:
     ld hl, _MSG_DELETE_CONF_PRE
     call con_puts                     ; "Delete "
     pop hl                            ; HL = filename ptr
     push hl                           ; save for bdfs_file_delete
-    call con_puts                     ; filename (null-terminated in CMD_BUFFER)
+    call con_puts                     ; filename (null-terminated in COMMAND_BUFFER)
     ld hl, _MSG_FORMAT_CONF_POST
     call con_puts                     ; "? y/n "
     call con_getchar
@@ -485,7 +485,7 @@ monitor_bdfs_delete:
     jr nz, @cancelled
     call bdfs_file_delete             ; HL=filename; Z=ok, NZ=error A=BDFS_ERR_*
     jr z, @done
-    call _bdfs_cmd_error
+    call _bdfs_command_error
     ret
 @cancelled:
     cp a                             ; Z = success (user declined, not an error)
@@ -548,12 +548,12 @@ _print_entry_name_fixed:
     call con_putchar
     ld hl, BDFS_ENT_BUF + BDFS_ENT_EXT_OFFSET
     ld b, BDFS_EXT_LEN
-@ext:
+@extension:
     ld a, (hl)
     call con_putchar
     inc hl
     dec b
-    jr nz, @ext
+    jr nz, @extension
     pop hl
     pop bc
     pop af
@@ -623,11 +623,11 @@ _print_device_info:
     pop af
     ret
 
-; _bdfs_cmd_error: print error message for any BDFS_ERR_* code
+; _bdfs_command_error: print error message for any BDFS_ERR_* code
 ; in:  A = BDFS_ERR_* code
 ; out: A = original error code, NZ set (all BDFS error codes are non-zero)
 ; destroys: HL
-_bdfs_cmd_error:
+_bdfs_command_error:
     push af
     call bdfs_get_err_msg
     ld a, h

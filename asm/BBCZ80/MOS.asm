@@ -45,8 +45,8 @@
     EXTERN con_getchar      ; console - blocking read
     EXTERN con_readchar     ; console - non-blocking read
     EXTERN marvin_warmstart ; monitor - cold start
-    EXTERN mon_dispatch     ; monitor - parse and dispatch command from HL
-    EXTERN CMD_BUFFER       ; monitor - command buffer
+    EXTERN monitor_dispatch ; monitor - parse and dispatch command from HL
+    EXTERN COMMAND_BUFFER   ; monitor - command buffer
     EXTERN SYSTEM_RAMSTART  ; system - start of Marvin system RAM
 ;
 IFDEF HAS_FLASH
@@ -301,7 +301,7 @@ BYE:
 ;   Inputs: HL addresses command string (after '*'), CR terminated
 ;
 OSCLI:
-    ld de,CMD_BUFFER     ; copy command string into monitor buffer,
+    ld de,COMMAND_BUFFER ; copy command string into monitor buffer,
 @COPY:                   ; translating CR terminator to NUL
     ld a,(hl)
     cp CR
@@ -313,8 +313,8 @@ OSCLI:
 @DONE:
     xor a
     ld (de),a            ; NUL terminator
-    ld hl,CMD_BUFFER
-    call mon_dispatch
+    ld hl,COMMAND_BUFFER
+    call monitor_dispatch
     ret z                ; Z = success: return to BASIC
     ld a,ERR_EXTERNAL
     call EXTERR

@@ -69,7 +69,7 @@ hex_byte_val:
     cp 0
     jr z, @zero
     inc hl
-    call _hex_val
+    call _hex_value
     sla a
     sla a
     sla a
@@ -79,7 +79,7 @@ hex_byte_val:
     cp 0
     jr z, @zero
     inc hl
-    call _hex_val
+    call _hex_value
     add a, b
     pop bc
     ret
@@ -112,7 +112,7 @@ hex_word_val:
     cp ' '
     jr z, @done                 ; end of value
     inc hl
-    call _hex_val
+    call _hex_value
     ; DE = DE * 16 + digit
     ex de, hl
     add hl, hl
@@ -127,11 +127,11 @@ hex_word_val:
     pop bc
     ret
 
-; _hex_val: convert ASCII hex char in A to a 4-bit nibble value
+; _hex_value: convert ASCII hex char in A to a 4-bit nibble value
 ; in:  A = ASCII hex character ('0'-'9', 'a'-'f', 'A'-'F')
 ; out: A = nibble value (0-15)
 ; destroys: F
-_hex_val:
+_hex_value:
     cp 'a'
     jr c, @upper_or_digit
     sub 'a'-0x0a

@@ -27,7 +27,7 @@ usb_readchar:
     ; data to read? (active low)
     bit 1,a
     ; no, the buffer is empty
-    jr nz,@no_char
+    jr nz,@no_character
     ; yes, read the received char
     in a,(UM245R_DATA)
     ; is CR?
@@ -37,7 +37,7 @@ usb_readchar:
     ; yes: convert CR to LF
     ld a, CHAR_LF
     ret 
-@no_char:
+@no_character:
     ld a,0
     ret
 

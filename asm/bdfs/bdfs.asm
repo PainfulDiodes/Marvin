@@ -286,7 +286,7 @@ bdfs_dir_open:
     jr nz, @not_formatted
     ; initialise iterator state
     ld hl, BDFS_HDR_SIZE
-    ld (_DIR_SCAN_OFST), hl
+    ld (_DIR_SCAN_OFFSET), hl
     xor a
     ld (_ACTIVE_COUNT), a
     ld hl, BDFS_HDR_BUF + BDFS_HDR_VOL_NAME_OFFSET
@@ -302,14 +302,14 @@ bdfs_dir_open:
     ret
 
 ; bdfs_dir_next: read the next directory entry into BDFS_ENT_BUF
-; in:  — (iterator state in _DIR_SCAN_OFST / _ACTIVE_COUNT, set by bdfs_dir_open)
+; in:  — (iterator state in _DIR_SCAN_OFFSET / _ACTIVE_COUNT, set by bdfs_dir_open)
 ; out: Z=ok, HL = pointer to entry (BDFS_ENT_BUF); check flags byte for deleted status
 ;      NZ=BDFS_ERR_END_OF_DIR, C = active entry count
 ; destroys: B
 bdfs_dir_next:
     push de
     xor a                           ; addr[23:16] = 0x00
-    ld hl, (_DIR_SCAN_OFST)         ; addr[15:0] = current iterator position
+    ld hl, (_DIR_SCAN_OFFSET)       ; addr[15:0] = current iterator position
     ld de, BDFS_ENT_BUF
     ld bc, BDFS_ENT_SIZE
     call flash_read
@@ -318,10 +318,10 @@ bdfs_dir_next:
     cp BDFS_ENT_EMPTY
     jr z, @empty
     ; advance iterator to next entry
-    ld hl, (_DIR_SCAN_OFST)
+    ld hl, (_DIR_SCAN_OFFSET)
     ld bc, BDFS_ENT_SIZE
     add hl, bc
-    ld (_DIR_SCAN_OFST), hl
+    ld (_DIR_SCAN_OFFSET), hl
     ; increment active count only for non-deleted entries
     ld a, (BDFS_ENT_BUF + BDFS_ENT_FLAGS_OFFSET)
     bit BDFS_FLAG_DELETED_BIT, a
@@ -369,8 +369,8 @@ bdfs_file_write:
 @size_ok:
     push bc                             ; preserve length for caller
     push de                             ; preserve source addr for caller
-    ld ix, _SRCH_BUF
-    call _parse_filename                ; fills _SRCH_BUF[0:10]; preserves BC, DE, HL
+    ld ix, _SEARCH_BUFFER
+    call _parse_filename                ; fills _SEARCH_BUFFER[0:10]; preserves BC, DE, HL
     push hl                             ; filename
     call _file_write_data               ; BC=length, DE=source; preserves BC
     jr nz, @data_fail
@@ -433,7 +433,7 @@ _file_write_data:
     jr nz, @abort
     pop de                              ; DE = source
     pop bc                              ; BC = length
-    call _file_write_prog_pages         ; Z=ok, NZ+A=BDFS_ERR_WRITE_FAIL; preserves BC
+    call _file_write_program_pages      ; Z=ok, NZ+A=BDFS_ERR_WRITE_FAIL; preserves BC
     ret                                 ; Z or NZ propagated directly from prog_pages
 @abort:
     pop de                              ; discard source
@@ -461,7 +461,7 @@ _file_write_scan_dir:
     ld a, (BDFS_ENT_BUF + BDFS_ENT_FLAGS_OFFSET)
     bit BDFS_FLAG_DELETED_BIT, a
     jr z, @next                         ; deleted (bit 0 = 0): skip duplicate check
-    call _compare_name_fields            ; Z=match (BDFS_ENT_BUF vs _SRCH_BUF)
+    call _compare_name_fields            ; Z=match (BDFS_ENT_BUF vs _SEARCH_BUFFER)
     jr z, @duplicate
 @next:
     ld de, BDFS_ENT_SIZE
@@ -588,15 +588,15 @@ _file_write_erase_sectors:
     ld a, BDFS_ERR_ERASE_FAIL
     or a                            ; NZ
     ret
-; _file_write_prog_pages: write BC bytes from DE to flash starting at _NEXT_FREE_SECTOR
+; _file_write_program_pages: write BC bytes from DE to flash starting at _NEXT_FREE_SECTOR
 ; in:  BC = length, DE = source
 ; out: Z=ok, NZ+A=BDFS_ERR_WRITE_FAIL
 ; destroys: DE, HL
-_file_write_prog_pages:
+_file_write_program_pages:
     push bc                         ; preserve length for caller
     ld hl, (_NEXT_FREE_SECTOR)
     call flash_sector_to_addr       ; A = addr[23:16], HL = addr[15:0]
-    ld (_PAGE_ADDR_BANK), a         ; save addr[23:16] for use across page_program calls
+    ld (_PAGE_ADDRESS_BANK), a      ; save addr[23:16] for use across page_program calls
 @loop:
     ld a, b
     or c
@@ -605,23 +605,23 @@ _file_write_prog_pages:
     or a
     jr z, @partial                            ; B = 0: fewer than 256 bytes remain
     ; full 256-byte page
-    ld a, (_PAGE_ADDR_BANK)         ; A = addr[23:16]
+    ld a, (_PAGE_ADDRESS_BANK)      ; A = addr[23:16]
     push bc                         ; save remaining count
     ld bc, _PAGE_SIZE
     call flash_page_program         ; A:HL=addr, DE=src, BC=_PAGE_SIZE → Z=ok NZ=timeout; preserves HL, BC; DE advances
     pop bc                          ; restore remaining count
     jr nz, @fail
     inc h                           ; addr[15:8]++: advance to next page
-    jr nz, @inc_ok
-    ld a, (_PAGE_ADDR_BANK)         ; H wrapped: propagate carry into addr[23:16]
+    jr nz, @address_advanced
+    ld a, (_PAGE_ADDRESS_BANK)      ; H wrapped: propagate carry into addr[23:16]
     inc a
-    ld (_PAGE_ADDR_BANK), a
-@inc_ok:
+    ld (_PAGE_ADDRESS_BANK), a
+@address_advanced:
     dec b                           ; remaining -= 256
     jr @loop
 @partial:
     ; B = 0, C = remaining bytes (< 256); write and finish
-    ld a, (_PAGE_ADDR_BANK)         ; A = addr[23:16]
+    ld a, (_PAGE_ADDRESS_BANK)      ; A = addr[23:16]
     call flash_page_program         ; A:HL=addr, DE=src, BC=C bytes
     jr nz, @fail
 @ok:
@@ -740,7 +740,7 @@ _parse_filename:
     inc hl
     cp '.'
     jr nz, @skip_to_dot
-    jr @ext                         ; dot found, HL points to first ext char
+    jr @extension                   ; dot found, HL points to first ext char
 @name_end:
     ; null found mid-name: space-fill remainder of name field
 @name_fill:
@@ -765,24 +765,24 @@ _parse_filename:
     ld (de), a
     inc de
     djnz @name_fill_after_dot
-@ext:
+@extension:
     ; DE is already at base+8 after name fill (DE = ext field start)
     ld b, BDFS_EXT_LEN              ; 3 chars in ext field
-@ext_loop:
+@extension_loop:
     ld a, (hl)
     or a
-    jr z, @ext_fill                 ; null: space-fill remaining ext
+    jr z, @extension_fill           ; null: space-fill remaining ext
     call _name_upcase
     ld (de), a
     inc hl
     inc de
-    djnz @ext_loop
+    djnz @extension_loop
     jr @exit                        ; ext field full
-@ext_fill:
+@extension_fill:
     ld a, ' '
     ld (de), a
     inc de
-    djnz @ext_fill
+    djnz @extension_fill
 @exit:
     pop ix
     pop hl
@@ -803,7 +803,7 @@ _name_upcase:
     sub 'a'-'A'
     ret
 
-; _compare_name_fields: 11-byte memcmp of BDFS_ENT_BUF[0:10] vs _SRCH_BUF[0:10]
+; _compare_name_fields: 11-byte memcmp of BDFS_ENT_BUF[0:10] vs _SEARCH_BUFFER[0:10]
 ; out: Z=match, NZ=no match
 ; destroys: A
 _compare_name_fields:
@@ -811,7 +811,7 @@ _compare_name_fields:
     push de
     push hl
     ld de, BDFS_ENT_BUF
-    ld hl, _SRCH_BUF
+    ld hl, _SEARCH_BUFFER
     ld b, BDFS_NAME_LEN + BDFS_EXT_LEN     ; 11 bytes
 @loop:
     ld a, (de)
@@ -875,8 +875,8 @@ _find_file_entry:
     push hl
     call _verify_drive_formatted
     jr nz, @exit                          ; A = BDFS_ERR_NOT_FORMATTED, NZ
-    ld ix, _SRCH_BUF
-    call _parse_filename                  ; fills _SRCH_BUF[0:10]
+    ld ix, _SEARCH_BUFFER
+    call _parse_filename                  ; fills _SEARCH_BUFFER[0:10]
     ld ix, BDFS_HDR_SIZE                  ; IX = scan_offset (first directory entry)
     ld b, 0                               ; entry counter
 @loop:
@@ -926,45 +926,45 @@ _find_file_entry:
 bdfs_get_err_msg:
     cp BDFS_ERR_NO_DRIVE
     ld hl, _MSG_NO_DRIVE
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_NO_DEVICE
     ld hl, _MSG_NO_DEVICE
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_NOT_FORMATTED
     ld hl, _MSG_NOT_FORMATTED
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_ERASE_FAIL
     ld hl, _MSG_ERASE_FAIL
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_WRITE_FAIL
     ld hl, _MSG_WRITE_FAIL
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_VERIFY_FAIL
     ld hl, _MSG_VERIFY_FAIL
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_DIR_FULL
     ld hl, _MSG_DIR_FULL
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_DISK_FULL
     ld hl, _MSG_DISK_FULL
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_BAD_DRIVE
     ld hl, _MSG_BAD_DRIVE
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_FILE_NOT_FOUND
     ld hl, _MSG_FILE_NOT_FOUND
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_FILE_TOO_LARGE
     ld hl, _MSG_FILE_TOO_LARGE
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_FILE_EXISTS
     ld hl, _MSG_FILE_EXISTS
-    jr z, @ret
+    jr z, @done
     cp BDFS_ERR_EMPTY_FILE
     ld hl, _MSG_EMPTY_FILE
-    jr z, @ret
+    jr z, @done
     ld hl, 0                          ; unknown code: no message
-@ret:
+@done:
     ret
 
 ; strings

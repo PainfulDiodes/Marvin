@@ -15,13 +15,13 @@ lcd_init:
     push af
 ; intitialise device
 	ld a,LCD_FUNCTION_SET+LCD_DATA_LEN_8+LCD_DISP_LINES_2+LCD_FONT_8
-	call _lcd_putcmd
+	call _lcd_put_command
 	ld a,LCD_DISPLAY_ON_OFF_CONTROL+LCD_DISPLAY_ON+LCD_CURSOR_ON+LCD_BLINK_ON
-	call _lcd_putcmd
+	call _lcd_put_command
 	ld a,LCD_CLEAR_DISPLAY
-	call _lcd_putcmd
+	call _lcd_put_command
     ld a,LCD_SET_DDRAM_ADDR+LCD_LINE_3_ADDR
-	call _lcd_putcmd
+	call _lcd_put_command
 ; initialise column tracking
     xor a
     ld (LCD_CURSOR_COL),a
@@ -31,7 +31,7 @@ lcd_init:
     ret
 
 ; transmit character in A to the LCD control port
-_lcd_putcmd:                     
+_lcd_put_command:                
     push bc
 ; save the transmit character
     ld b,a
@@ -76,26 +76,26 @@ lcd_putchar:
     ; newline - fill out the line until EOL
 @pad:
     ld a,' '
-    call _lcd_putdata
+    call _lcd_put_data
     cp LCD_EOL_3
-    jp z,@eol3
+    jp z,@end_of_line_3
     ; loop until EOL
     jr @pad
 @printable:
-    call _lcd_putdata
+    call _lcd_put_data
     ; track column position (inc (hl) does not affect A)
     ld hl,LCD_CURSOR_COL
     inc (hl)
     ; check for overflow - DDRAM address returned in A
     cp LCD_EOL_3
-    jp z,@eol3
+    jp z,@end_of_line_3
     jp @end
-@eol3:
+@end_of_line_3:
     ; line feed
     call _lcd_scroll
     ; carriage return to start of line 3
     ld a,LCD_SET_DDRAM_ADDR+LCD_LINE_3_ADDR
-    call _lcd_putcmd
+    call _lcd_put_command
     ; reset column tracking
     xor a
     ld (LCD_CURSOR_COL),a
@@ -110,14 +110,14 @@ lcd_putchar:
     ld (LCD_CURSOR_COL),a
     ; position cursor at new column on line 3
     add a,LCD_SET_DDRAM_ADDR+LCD_LINE_3_ADDR
-    call _lcd_putcmd
+    call _lcd_put_command
     ; erase character (write space; hardware auto-advances cursor)
     ld a,' '
-    call _lcd_putdata
+    call _lcd_put_data
     ; reposition cursor back to erased position
     ld a,(LCD_CURSOR_COL)
     add a,LCD_SET_DDRAM_ADDR+LCD_LINE_3_ADDR
-    call _lcd_putcmd
+    call _lcd_put_command
 @end:
     pop hl
     pop af
@@ -125,7 +125,7 @@ lcd_putchar:
 
 ; transmit character in A to the LCD data port, 
 ; return in A the DDRAM address where the character was sent
-_lcd_putdata:                     
+_lcd_put_data:                    
     push bc
     ; save the transmit character
     ld b,a
@@ -177,7 +177,7 @@ _lcd_scroll_line:
     add b 
     ; zero based index so -1
     dec a 
-    call _lcd_putcmd 
+    call _lcd_put_command 
     call _lcd_getchar
     ; stash the value
     ld c,a 
@@ -187,20 +187,20 @@ _lcd_scroll_line:
     add b 
     ; zero based index so -1
     dec a
-    call _lcd_putcmd 
+    call _lcd_put_command 
     ; recover the stashed value
     ld a,c 
-    call _lcd_putdata
+    call _lcd_put_data
     djnz @loop
     ret
 _lcd_scroll_clear_line:
     ; a = destination line to clear
     ; b = character counter
     ld b,LCD_LINE_LEN
-    call _lcd_putcmd 
+    call _lcd_put_command 
 @loop:
     ld a,' '
-    call _lcd_putdata
+    call _lcd_put_data
     djnz @loop
     ret
 
