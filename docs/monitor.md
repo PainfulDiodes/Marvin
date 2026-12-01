@@ -65,7 +65,7 @@ Spaces between a command and its arguments are optional. This allows for very co
 
 Values are entered in hexadecimal (no prefix or suffix) and upper or lower case letters may be used for these values. Addresses and lengths are 16-bit values of 1 to 4 digits, ended by a space or the end of the line, so `200` and `0200` are the same address. Data bytes are always 2 digits, and spaces between them are optional.
 
-There are a handful of commands, most of them use a single letter, and these single-letter commands are case-sensitive.
+There are a handful of commands, most of them use a single letter, and command letters can be typed in either case: `r0040` and `R0040` are the same command.
 
 ## r command
 

@@ -147,7 +147,7 @@ _monitor_loop:
 ; Z/NZ itself before its ret. Exceptions (which don't leak stack):
 ; - x hands control to the program: its ret returns to the caller,
 ;   or it can jump to MARVIN_WARMSTART, which resets SP
-; - b/B enter BASIC, which sets its own SP (from HIMEM); BYE
+; - b enters BASIC, which sets its own SP (from HIMEM); BYE
 ;   returns via marvin_warmstart, which resets SP
 mon_dispatch:
 @skip_space:
@@ -165,6 +165,13 @@ mon_dispatch:
     ret z
     ; advance the buffer pointer
     inc hl
+    ; command letters work in either case: fold A-Z to a-z
+    cp 'A'
+    jr c,@dispatch
+    cp 'Z'+1
+    jr nc,@dispatch
+    or 0b00100000                   ; set bit 5: A-Z to a-z
+@dispatch:
     cp 'r'
     jr z,_cmd_read
     cp 'w'
