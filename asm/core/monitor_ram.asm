@@ -1,11 +1,12 @@
 ; monitor_ram.asm - RAM for the monitor
-; Included last in the target's RAM section at the end of its marvin.asm:
-; the command buffer has no fixed size and grows toward the stack
+; Included last in the target's RAM section at the end of its marvin.asm
 
     PUBLIC CMD_BUFFER
 
     IFDEF INCLUDE_BASIC
-_BASIC_MAGIC:       DEFS 2                  ; magic number: BASIC has been cold-started (monitor.asm, _cmd_basic)
+_BASIC_MAGIC:       DEFS 2                  ; magic number: BASIC has been cold-started (monitor.asm, _command_basic)
     ENDIF
 
-CMD_BUFFER:                                 ; command buffer
+CMD_BUFFER_LEN      equ 256                 ; up to 255 characters and a null, as a BBC BASIC line
+
+CMD_BUFFER:         DEFS CMD_BUFFER_LEN     ; command buffer (monitor.asm line input, BASIC OSCLI)

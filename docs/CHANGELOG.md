@@ -26,6 +26,7 @@ Console
 
 Monitor
 
+* A command line can be up to 255 characters long: characters typed after that are ignored and not echoed. Before, a long enough line ran into the stack
 * Hex values are printed with A-F in upper case (e.g. `r` output, the BDFS `Saved` and `Loaded` lines, and the ABI's `MARVIN_PUTCHAR_HEX`)
 * Command letters can be typed in either case (`R0040` = `r0040`), including `*` commands from BASIC
 * `b` starts BBC BASIC warm, resuming the program, if BASIC has been cold-started since power-up, and cold otherwise; `b*` forces a cold start. `B` (warm start) is removed

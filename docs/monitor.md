@@ -61,6 +61,8 @@ When sending responses back to the console, Marvin will terminate lines with \r\
 
 This behaviour has been found to work with VT100/ANSI terminal emulation, e.g. GNU screen.
 
+A command line can be up to 255 characters long. Characters typed after that are ignored and not echoed, but backspace, escape and carriage return still work.
+
 Backspace for correcting a command is supported - back to the start of the current line. Hitting the escape key (\e) will cause everything on the current line to be ignored, and move to a new line and new prompt.
 
 Spaces between a command and its arguments are optional. This allows for very compact commands, or for commands to be spaced out to make them easier to read.

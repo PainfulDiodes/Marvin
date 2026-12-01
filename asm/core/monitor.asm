@@ -73,44 +73,53 @@ _monitor_loop:
     ENDIF
     ld a,']'
     call con_putchar
-@get_cmd:
+@next_character:
     ; get character from console
     call con_getchar
     ; backspace? handle before echo (CHAR_BS or CHAR_DEL - Mac keyboard sends DEL)
     cp CHAR_BS
-    jr z,@bs
+    jr z,@backspace
     cp CHAR_DEL
-    jr z,@bs
-    ; echo the character to console
-    call con_putchar
-    ; is CR?
+    jr z,@backspace
+    ; CR or tab: echo, nothing stored
     cp CHAR_CR
-    ; yes: skip this
-    jr z,@get_cmd
-    ; is tab?
+    jr z,@echo
     cp CHAR_TAB
-    ; yes: skip this
-    jr z,@get_cmd
-    ; escape?
+    jr z,@echo
+    ; escape: echo, abandon the line
     cp CHAR_ESC
-    ; yes
-    jr z, @esc
-    ; end of line?
+    jr z,@echo_escape
+    ; end of line: echo, run the command
     cp CHAR_LF
-    ; yes
-    jr z, @end       
-    ; no: add character to the buffer
-    ld(hl),a
-    ; move pointer to next buffer location - we're not checking for overrun
+    jr z,@echo_end
+    ; buffer full? the last byte is kept for the terminator
+    push hl
+    ld bc,CMD_BUFFER+CMD_BUFFER_LEN-1
+    or a                    ; clear carry flag (A unchanged)
+    sbc hl,bc               ; sets Z if HL is at the last byte
+    pop hl
+    ; yes: ignore the character, without echoing it
+    jr z,@next_character
+    ; no: echo it and add it to the buffer
+    call con_putchar
+    ld (hl),a
     inc hl
-    ; next character
-    jr @get_cmd
-@bs:
+    jr @next_character
+@echo:
+    call con_putchar
+    jr @next_character
+@echo_escape:
+    call con_putchar
+    jr @escape
+@echo_end:
+    call con_putchar
+    jr @end
+@backspace:
     ; don't move pointer back if already at start of buffer
     ld bc,CMD_BUFFER
     or a                    ; clear carry flag
     sbc hl,bc               ; HL - CMD_BUFFER; sets Z if at start
-    jr z,@bs_end            ; at start: don't echo, don't move
+    jr z,@backspace_at_start  ; at start: don't echo, don't move
     dec hl                  ; move pointer back one position
     add hl,bc               ; restore HL
     ld a,CHAR_BS              ; BS: move cursor back
@@ -119,12 +128,12 @@ _monitor_loop:
     call con_putchar
     ld a,CHAR_BS              ; BS: reposition cursor
     call con_putchar
-    jr @get_cmd
-@bs_end:
+    jr @next_character
+@backspace_at_start:
     add hl,bc               ; restore HL (= CMD_BUFFER)
-    jr @get_cmd
+    jr @next_character
     ; do escape
-@esc:
+@escape:
     ; new line
     ld a,CHAR_LF
     call con_putchar
@@ -176,18 +185,18 @@ mon_dispatch:
     or 0b00100000                   ; set bit 5: A-Z to a-z
 @dispatch:
     cp 'r'
-    jr z,_cmd_read
+    jr z,_command_read
     cp 'w'
-    jp z,_cmd_write
+    jp z,_command_write
     cp 'x'
-    jp z,_cmd_execute
+    jp z,_command_execute
     IFDEF INCLUDE_BASIC
     cp 'b'
-    jp z,_cmd_basic
+    jp z,_command_basic
     ENDIF
     ; ':' = load from intel hex format
     cp ':'
-    jp z,_cmd_load
+    jp z,_command_load
     IFDEF HAS_FLASH
     cp 'f'
     jp z,monitor_bdfs_format
@@ -205,7 +214,7 @@ mon_dispatch:
     cp ';'
     ret z
     cp '?'
-    jp z,_cmd_help
+    jp z,_command_help
 @bad:
     ld hl,BAD_CMD_MSG
     call con_puts
@@ -222,7 +231,7 @@ mon_dispatch:
 
 ; READ
 ; read bytes from memory and send hex values to console
-_cmd_read:                   
+_command_read:                   
     ; load character from buffer
     ld a,(hl)
     ; end of string?
@@ -268,7 +277,7 @@ _cmd_read:
 ; WRITE
 
 ; write bytes to memory interpreting hex values from console
-_cmd_write:
+_command_write:
     ; load character from buffer
     ld a,(hl)
     ; end of string?
@@ -304,20 +313,20 @@ _cmd_write:
 ; EXECUTE
 
 ; start executing from given address
-_cmd_execute:                
+_command_execute:                
     ; load character from buffer
     ld a,(hl)
     ; end of string?
     cp 0
     ; yes - no data
-    jp z, @exec_df
+    jp z, @default_address
     ; parse address (1-4 hex digits) into memory pointer
     call hex_word_val
     ex de,hl
     ; execute from address
     jp (hl)
     ; start executing from default address
-@exec_df:
+@default_address:
     ld hl,RAMSTART
     ; execute from address
     jp (hl)
@@ -325,7 +334,7 @@ _cmd_execute:
 ; LOAD
 
 ; load from INTEL HEX - records are read from the buffer
-_cmd_load:
+_command_load:
     ; load character from buffer
     ld a,(hl)
     ; end of string?
@@ -386,7 +395,7 @@ _cmd_load:
 ; _BASIC_MAGIC is set by the cold start and survives a reset, but not a power cycle
 _BASIC_MAGIC_VALUE equ 0x4142           ; "BA" in memory
 
-_cmd_basic:
+_command_basic:
     IFDEF HAS_KEYBOARD
     call _basic_caps_on
     ENDIF
@@ -439,7 +448,7 @@ _basic_caps_on:
 ; HELP
 
 ; ? = show command summary
-_cmd_help:
+_command_help:
     ld hl, HELP_MSG             ; sections for optional features are built in only when present
     call con_puts
     cp a                ; Z = success
