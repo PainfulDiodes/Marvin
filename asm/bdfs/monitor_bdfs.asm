@@ -6,7 +6,6 @@
 
     PUBLIC monitor_bdfs_format
     PUBLIC monitor_bdfs_dir
-    PUBLIC monitor_bdfs_dir_all
     PUBLIC monitor_bdfs_drive
     PUBLIC monitor_bdfs_save
     PUBLIC monitor_bdfs_load
@@ -111,10 +110,19 @@ monitor_bdfs_format:
     ret
 
 ; monitor_bdfs_dir: 'd' command — list active directory entries; deleted count at end
-; in:  —
+;      'd*' lists every entry, including deleted ones (_monitor_bdfs_dir_all)
+; in:  HL = pointer into CMD_BUFFER past 'd'
 ; out: — (all output already printed)
 ; destroys: AF, BC, DE, HL
 monitor_bdfs_dir:
+    ld a, (hl)
+    cp ' '
+    jr nz, @check_all
+    inc hl
+    jr monitor_bdfs_dir             ; skip spaces before an argument
+@check_all:
+    cp '*'
+    jr z, _monitor_bdfs_dir_all
     call _dir_common_open
     ret nz
     ld e, 0                        ; E = deleted entry count
@@ -152,11 +160,11 @@ monitor_bdfs_dir:
     cp a                             ; Z = success
     ret
 
-; monitor_bdfs_dir_all: 'D' command — list all directory entries including deleted
+; _monitor_bdfs_dir_all: 'd*' command — list all directory entries including deleted
 ; in:  —
 ; out: — (all output already printed)
 ; destroys: AF, BC, DE, HL
-monitor_bdfs_dir_all:
+_monitor_bdfs_dir_all:
     call _dir_common_open
     ret nz
 @scan:

@@ -24,6 +24,6 @@ HELP_MSG:
                 db ":=hex ;=comment ?=help\n"
     ENDIF
     IFDEF HAS_FLASH
-                db "@=drive d=dir D=dir-all f=fmt s=save\n"
+                db "@=drive d=dir d*=dir-all f=fmt s=save\n"
     ENDIF
                 db 0

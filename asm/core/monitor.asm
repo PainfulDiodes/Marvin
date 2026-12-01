@@ -29,7 +29,6 @@
     EXTERN bdfs_get_drive
     EXTERN monitor_bdfs_format
     EXTERN monitor_bdfs_dir
-    EXTERN monitor_bdfs_dir_all
     EXTERN monitor_bdfs_drive
     EXTERN monitor_bdfs_save
     EXTERN monitor_bdfs_load
@@ -184,8 +183,6 @@ mon_dispatch:
     IFDEF HAS_FLASH
     cp 'f'
     jp z,monitor_bdfs_format
-    cp 'D'
-    jp z,monitor_bdfs_dir_all
     cp 'd'
     jp z,monitor_bdfs_dir
     cp '@'

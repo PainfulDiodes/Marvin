@@ -26,6 +26,12 @@ Monitor
 
 * Address and length arguments (`r`, `w`, `x`, and BDFS `s` and `l`) are read as 16-bit values of 1-4 hex digits by a new `hex_word_val`, so `r200` reads from `0x0200` and `s NAME 8000 B80` saves `0x0B80` bytes. Previously they were read as two 2-digit bytes: a shorter value was misread (the length above as `0xB800`), and `r02` meant `0x0200`
 
+BDFS
+
+* File names are converted to upper case, both when a file is saved and when a name is searched for, so `foo.bin` and `FOO.BIN` are the same file (from the monitor and from BASIC `SAVE`, `LOAD` and `CHAIN`). 
+* Volume names given to `f` (format) are converted to upper case
+* `d*` replaces `D` for a directory listing that includes deleted entries; `d` is unchanged
+
 Source
 
 * Label naming made consistent: jump targets inside a function are now z80asm `@` local labels (e.g. `@loop`), leaving `_` labels for private helpers and data, consistently named so they are unique across the target's module; see `CONVENTIONS.md`. No change to the binaries
