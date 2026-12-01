@@ -1,8 +1,8 @@
 .DS_Store
-*.bin
 *.o
 *.sym
 *.lis
 *.map
 asm/core/version.inc
 build/tmp/
+tests/output/

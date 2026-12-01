@@ -40,15 +40,19 @@ To build one firmware image, name its target and optionally the style, `basic` (
 ./build.sh beanzee minimal
 ```
 
-Each build writes to `build/basic/` (with BBC BASIC) or `build/minimal/` (monitor only): the image to burn in `bin/<target>.bin`, plus `hex/<target>.hex` (hex dump) and `ihx/<target>.ihx` (Intel HEX). For example `./build.sh beandeck minimal` writes `build/minimal/bin/beandeck.bin`. z80asm's working files (`.o`, `.lis`, `.map`) go in `build/tmp/<style>/<target>/`. `./clean.sh` removes `build/`.
+Each build writes the image to burn to `build/basic/<target>.bin` (with BBC BASIC) or `build/minimal/<target>.bin` (monitor only); for example `./build.sh beandeck minimal` writes `build/minimal/beandeck.bin`. z80asm's working files (`.o`, `.lis`, `.map`) go in `build/tmp/<style>/<target>/`. `./clean.sh` removes `build/`.
+
+The `.bin` images are checked in, so any commit or tag can be burned to EEPROM without building it.
+
+A difference after building an unchanged commit usually means a different z88dk version; the address in the diff and the `.map` in `build/tmp/` locate the code that changed.
 
 For each target there is a main output which includes the BASIC interpreter, and in addition a `minimal` output which contains only the monitor program.
 
 To program an EEPROM with a [minipro](https://gitlab.com/DavidGriffith/minipro) programmer, e.g. a 32k AT28C256 or an 8k AT28C64B (minimal builds fit in 8k):
 
 ```bash
-minipro -u -s -p AT28C256 -w build/basic/bin/beanzee.bin
-minipro -u -s -p AT28C64B -w build/minimal/bin/beanzee.bin
+minipro -u -s -p AT28C256 -w build/basic/beanzee.bin
+minipro -u -s -p AT28C64B -w build/minimal/beanzee.bin
 ```
 
 ### How a build is put together

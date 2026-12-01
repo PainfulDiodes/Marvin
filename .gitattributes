@@ -1,0 +1,3 @@
+# Show firmware image diffs as a hex dump. Needs, once per clone:
+#   git config diff.hexdump.textconv xxd
+build/*/*.bin diff=hexdump
