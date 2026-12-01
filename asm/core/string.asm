@@ -145,7 +145,7 @@ _hex_val:
     sub '0'
     ret
 
-; con_putchar_hex: print byte A as two lowercase hex digits
+; con_putchar_hex: print byte A as two hex digits, A-F in upper case
 ; in:  A = value
 ; out: —
 ; destroys: AF, BC
@@ -168,7 +168,7 @@ con_putchar_hex:
 _putchar_hex_digit:
     cp 0x0a
     jr c, @numeric
-    add a, 'a'-0x0a
+    add a, 'A'-0x0a
     call con_putchar
     ret
 @numeric:

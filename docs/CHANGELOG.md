@@ -26,6 +26,7 @@ Console
 
 Monitor
 
+* Hex values are printed with A-F in upper case (e.g. `r` output, the BDFS `Saved` and `Loaded` lines, and the ABI's `MARVIN_PUTCHAR_HEX`)
 * Command letters can be typed in either case (`R0040` = `r0040`), including `*` commands from BASIC
 * `b` starts BBC BASIC warm, resuming the program, if BASIC has been cold-started since power-up, and cold otherwise; `b*` forces a cold start. `B` (warm start) is removed
 * Address and length arguments (`r`, `w`, `x`, and BDFS `s` and `l`) are read as 16-bit values of 1-4 hex digits by a new `hex_word_val`, so `r200` reads from `0x0200` and `s NAME 8000 B80` saves `0x0B80` bytes. Previously they were read as two 2-digit bytes: a shorter value was misread (the length above as `0xB800`), and `r02` meant `0x0200`

@@ -74,26 +74,26 @@ There are a handful of commands, most of them use a single letter, and command l
 The (r)ead command will read 16 bytes from memory and output the values to the console:
 
     >r
-    0000: 31 ff ff c3 2a 00 db 00 cb 4f 20 fa db 01 c9 c5 
+    0000: 31 FF FF C3 2A 00 DB 00 CB 4F 20 FA DB 01 C9 C5 
 
 The r command uses a memory cursor which is initially reset to zero – so the first “r” after a reset will start reading from address zero – where Marvin is located.
 
 The cursor will move forward with subsequent reads:
 
     >r
-    0000: 31 ff ff c3 2a 00 db 00 cb 4f 20 fa db 01 c9 c5 
+    0000: 31 FF FF C3 2A 00 DB 00 CB 4F 20 FA DB 01 C9 C5 
     >r
-    0010: 47 db 00 cb 47 20 fa 78 d3 01 c1 c9 e5 7e fe 00 
+    0010: 47 DB 00 CB 47 20 FA 78 D3 01 C1 C9 E5 7E FE 00 
     >r
-    0020: 28 06 d3 01 23 c3 1d 00 e1 c9 11 00 00 21 77 01 
+    0020: 28 06 D3 01 23 C3 1D 00 E1 C9 11 00 00 21 77 01 
     >
 
 You can also specify a memory location as a parameter after the r command, this will move the cursor to the address you provide:
 
     >r001a
-    001a: c1 c9 e5 7e fe 00 28 06 d3 01 23 c3 1d 00 e1 c9 
+    001A: C1 C9 E5 7E FE 00 28 06 D3 01 23 C3 1D 00 E1 C9 
     >r
-    002a: 11 00 00 21 77 01 cd 1c 00 21 00 80 3e 3e cd 0f 
+    002A: 11 00 00 21 77 01 CD 1C 00 21 00 80 3E 3E CD 0F 
     >
 
 As whitespace is ignored – “r001a” and “r 001a” are treated the same.
@@ -101,7 +101,7 @@ As whitespace is ignored – “r001a” and “r 001a” are treated the same.
 Leading zeros can be left out:
 
     >r200
-    0200: 64 0a 00 4e 6f 20 64 61 74 61 20 74 6f 20 77 72 
+    0200: 64 0A 00 4E 6F 20 64 61 74 61 20 74 6F 20 77 72 
     >
 
 ## x command
@@ -109,7 +109,7 @@ Leading zeros can be left out:
 The e(x)ecute command causes the CPU to jump to and continue executing from a given address. In the example, the command is to execute from address zero, which is where Marvin starts, so Marvin initialises:
 
     >r0
-    0000: 31 ff ff c3 2a 00 db 00 cb 4f 20 fa db 01 c9 c5 
+    0000: 31 FF FF C3 2A 00 DB 00 CB 4F 20 FA DB 01 C9 C5 
     >x0000
     MARVIN
     A super simple monitor program for Z80 homebrew
