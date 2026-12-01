@@ -179,9 +179,9 @@ Marvin only supports a subset of the Intel HEX specification. For example:
 * The Intel HEX format uses a checksum for validating data integrity – this is ignored by Marvin
 * As the command is interpreted and executed without checksum validation, if a record is truncated, then any complete bytes of data already received will be written to memory
 
-## b / B commands
+## b command
 
-The `b` command launches BBC BASIC with a cold start — variables and any loaded program are cleared:
+The `b` command launches BBC BASIC. The first time after power-up it does a cold start, clearing variables and any program:
 
     $b
 
@@ -189,11 +189,13 @@ The `b` command launches BBC BASIC with a cold start — variables and any loade
     (C) Copyright R.T.Russell 1987
     >
 
-The `B` command (uppercase) launches with a warm start, resuming the existing program and variables:
+After that, `b` does a warm start, resuming the existing program and variables, for example after `QUIT` or a reset:
 
-    $B
+    $b
 
     >
+
+`b*` always does a cold start. Use it if memory used by BASIC has been overwritten, for example by running your own program at 0x8000, as a warm start would then fail.
 
 ## BeanZeeBytes
 Example programs that can be loaded and run on BeanZee can be found in [BeanZeeBytes](https://github.com/PainfulDiodes/BeanZeeBytes).

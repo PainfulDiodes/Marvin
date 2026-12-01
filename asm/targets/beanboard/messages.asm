@@ -19,7 +19,7 @@ CMD_W_NULL_MSG:
 HELP_MSG:
                 db "r=read w=write x=exec\n"
     IFDEF INCLUDE_BASIC
-                db ":=hex b/B=BASIC ;=comment ?=help\n"
+                db ":=hex b/b*=BASIC ;=comment ?=help\n"
     ELSE
                 db ":=hex ;=comment ?=help\n"
     ENDIF

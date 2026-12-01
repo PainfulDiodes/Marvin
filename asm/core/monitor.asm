@@ -173,9 +173,7 @@ mon_dispatch:
     jp z,_cmd_execute
     IFDEF INCLUDE_BASIC
     cp 'b'
-    jp z,_cmd_basic_cold
-    cp 'B'
-    jp z,_cmd_basic_warm
+    jp z,_cmd_basic
     ENDIF
     ; ':' = load from intel hex format
     cp ':'
@@ -373,14 +371,35 @@ _cmd_load:
 ; BASIC
 
 ; b: BBC BASIC cold start, B: warm start
-_cmd_basic_cold:
-    ld a,CHAR_LF
-    call con_putchar
-    jp START
-_cmd_basic_warm:
+; b: start BBC BASIC - warm (resuming the program) if BASIC has been cold-started since
+; power-up, otherwise cold; b* always cold
+; _BASIC_MAGIC is set by the cold start and survives a reset, but not a power cycle
+_BASIC_MAGIC_VALUE equ 0x4142           ; "BA" in memory
+
+_cmd_basic:
+    ld a,(hl)
+    cp ' '
+    jr nz,@check_cold
+    inc hl
+    jr _cmd_basic                       ; skip spaces before an argument
+@check_cold:
+    cp '*'
+    jr z,@cold                          ; b*: force a cold start
+    ; no argument - has BASIC been cold-started since power-up?
+    ld hl,(_BASIC_MAGIC)
+    ld de,_BASIC_MAGIC_VALUE
+    or a
+    sbc hl,de
+    jr nz,@cold
     ld a,CHAR_LF
     call con_putchar
     jp WARM
+@cold:
+    ld hl,_BASIC_MAGIC_VALUE
+    ld (_BASIC_MAGIC),hl
+    ld a,CHAR_LF
+    call con_putchar
+    jp START
 
     ENDIF
 

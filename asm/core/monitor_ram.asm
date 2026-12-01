@@ -4,4 +4,8 @@
 
     PUBLIC CMD_BUFFER
 
+    IFDEF INCLUDE_BASIC
+_BASIC_MAGIC:       DEFS 2                  ; magic number: BASIC has been cold-started (monitor.asm, _cmd_basic)
+    ENDIF
+
 CMD_BUFFER:                                 ; command buffer

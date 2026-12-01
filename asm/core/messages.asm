@@ -23,7 +23,8 @@ HELP_MSG:
                 db "x [addr]                   execute (default 8000)\n"
                 db ":                          load Intel HEX\n"
     IFDEF INCLUDE_BASIC
-                db "b / B                      BASIC cold / warm start\n"
+                db "b                          BASIC\n"
+                db "b*                         BASIC forced cold start\n"
     ENDIF
                 db ";                          comment (ignored)\n"
                 db "?                          this help\n"
