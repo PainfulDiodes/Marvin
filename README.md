@@ -33,27 +33,27 @@ The build scripts assemble all submodule sources directly — you do not need to
 ./build-all.sh
 ```
 
-To build one firmware image, name its manifest (a `.lst` file in `manifests/`):
+To build one firmware image, name its target and optionally the style, `basic` (with BBC BASIC, the default) or `minimal` (monitor only):
 
 ```bash
 ./build.sh beanzee
-./build.sh beanzee_minimal
+./build.sh beanzee minimal
 ```
 
-Each build produces `build/<name>.bin`, plus `.hex` hex dump and `.ihx` (Intel HEX). z80asm's working files (`.o`, `.lis`, `.map`) go in `build/tmp/`. `./clean.sh` removes `build/`.
+Each build writes to `build/basic/` (with BBC BASIC) or `build/minimal/` (monitor only): the image to burn in `bin/<target>.bin`, plus `hex/<target>.hex` (hex dump) and `ihx/<target>.ihx` (Intel HEX). For example `./build.sh beandeck minimal` writes `build/minimal/bin/beandeck.bin`. z80asm's working files (`.o`, `.lis`, `.map`) go in `build/tmp/<style>/<target>/`. `./clean.sh` removes `build/`.
 
 For each target there is a main output which includes the BASIC interpreter, and in addition a `minimal` output which contains only the monitor program.
 
 To program an EEPROM with a [minipro](https://gitlab.com/DavidGriffith/minipro) programmer, e.g. a 32k AT28C256 or an 8k AT28C64B (minimal builds fit in 8k):
 
 ```bash
-minipro -u -s -p AT28C256 -w build/beanzee.bin
-minipro -u -s -p AT28C64B -w build/beanzee_minimal.bin
+minipro -u -s -p AT28C256 -w build/basic/bin/beanzee.bin
+minipro -u -s -p AT28C64B -w build/minimal/bin/beanzee.bin
 ```
 
 ### How a build is put together
 
-- `manifests/<name>.lst` — the manifest for one build: the separately assembled modules, in link order, as a z80asm project list. `build.sh` passes it to z80asm as `@manifests/<name>.lst`. Source paths in a manifest are relative to the repo root; `@` references to other manifests are relative to `manifests/`
+- `manifests/<style>/<target>.lst` — the manifest for one build: the separately assembled modules, in link order, as a z80asm project list. `build.sh` passes it to z80asm as `@manifests/<style>/<target>.lst`. Source paths in a manifest are relative to the repo root; `@` references to other manifests are relative to the manifest's own folder
 - `manifests/basic.lst` — the BBC BASIC modules, shared by every BASIC build. Including it also sets `-DINCLUDE_BASIC`, which is what makes a build a BASIC build
 - `asm/targets/<target>/marvin.asm` — all of Marvin's own code for a target, as one module: it `INCLUDE`s the target's `config.inc` and every Marvin source file the target uses, in order
 - `asm/targets/<target>/config.inc` — the hardware the target has, as `DEFC` flags: `HAS_LCD`, `HAS_KEYBOARD`, `HAS_RA8875`, `HAS_FLASH`
@@ -61,7 +61,7 @@ minipro -u -s -p AT28C64B -w build/beanzee_minimal.bin
 - `asm/targets/<target>/boot.asm` — the target's boot sequence, `_boot`, entered from the reset vector
 - `asm/targets/<target>/mos.asm` — wrapper that assembles the shared `asm/BBCZ80/MOS.asm` with the target's flags (BASIC builds only)
 
-For example, `manifests/beandeck.lst`:
+For example, `manifests/basic/beandeck.lst`:
 
 ```text
 ; BeanDeck (BeanBoardSPI Rev B) with BBC BASIC
@@ -69,7 +69,7 @@ asm/targets/beandeck/marvin.asm
 ra8875-z80-repo/asm/ra8875.asm
 ra8875-z80-repo/asm/console.asm
 BBCZ80-repo/src/MAIN.asm
-@basic.lst
+@../basic.lst
 asm/targets/beandeck/mos.asm
 ```
 

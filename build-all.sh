@@ -5,10 +5,10 @@
 set -e
 
 ./build.sh beanzee
-./build.sh beanzee_minimal
+./build.sh beanzee minimal
 ./build.sh beanboard
-./build.sh beanboard_minimal
+./build.sh beanboard minimal
 ./build.sh beandeck
-./build.sh beandeck_minimal
+./build.sh beandeck minimal
 ./build.sh beandeck_reva
-./build.sh beandeck_reva_minimal
+./build.sh beandeck_reva minimal
