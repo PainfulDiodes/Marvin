@@ -89,7 +89,11 @@ CLRTAB:
     DJNZ CLRTAB
     LD HL,ACCS
     LD (HL),CR              ; No auto-run file
+IFDEF RAM_ORG
+    LD DE,RAM_ORG           ; HIMEM - RAM build: reserve Marvin itself, and all above it
+ELSE
     LD DE,SYSTEM_RAMSTART   ; HIMEM - reserve Marvin system RAM and stack
+ENDIF
     LD HL,USER              ; PAGE  - start of user program area
     RET
 ;

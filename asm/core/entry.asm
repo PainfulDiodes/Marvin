@@ -86,7 +86,11 @@ ENDIF
 ;
 ; ---- CPU Reset ----
 ;
+IFDEF RAM_ORG
+    ORG RAM_ORG                 ; RAM build: RST vectors still go to 0x0000, the ROM's reset
+ELSE
     ORG 0x0000
+ENDIF
     ld sp, STACK
     jp _boot                    ; target's boot.asm
 ;

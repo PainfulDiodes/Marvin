@@ -42,6 +42,8 @@ To build one firmware image, name its target and optionally the style, `basic` (
 
 Each build writes the image to burn to `build/basic/<target>.bin` (with BBC BASIC) or `build/minimal/<target>.bin` (monitor only); for example `./build.sh beandeck minimal` writes `build/minimal/beandeck.bin`. z80asm's working files (`.o`, `.lis`, `.map`) go in `build/tmp/<style>/<target>/`. `./clean.sh` removes `build/`.
 
+To test a build without burning a ROM, add `ram` (e.g. `./build.sh beandeck minimal ram`). This makes `build/<style>/<target>.ihx`: send it to the monitor over USB, then start it with `x9000`. Reset returns to the ROM. Programs that call the ABI still reach the ROM's copy.
+
 The `.bin` images are checked in, so any commit or tag can be burned to EEPROM without building it.
 
 A difference after building an unchanged commit usually means a different z88dk version; the address in the diff and the `.map` in `build/tmp/` locate the code that changed.
