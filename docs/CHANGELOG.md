@@ -23,6 +23,8 @@ Console
 * The console selection is kept over a reset (a magic number in RAM tells a reset from a power-up): Shift-Reset selects USB, Ctrl-Reset the keyboard and display, and a plain reset keeps the previous console. After power-up it is the keyboard and display, as before
 * `key_modifiers` (ABI `0x0067`) also reports Ctrl (`MOD_KEY_CONTROL`)
 * beandeck monitor-only builds now boot the same way as the BASIC builds: a shorter power-up delay, up to 3 RA8875 init attempts, and the USB console if they all fail
+* Two text sizes on the beandeck's TFT: normal (100x30) and double (50x15), set with the new monitor command `m 1` or `m 2`. Marvin starts at double size, after power-up and after a reset
+* `CONSOLE_COLUMNS` holds the console's width in characters, for code that needs to fit its output: 0 (no limit) for USB, 20 for the beanboard LCD, and 100 or 50 for the TFT. Each target's boot code sets it, from its display driver
 
 Monitor
 

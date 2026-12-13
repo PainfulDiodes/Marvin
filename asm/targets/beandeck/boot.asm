@@ -10,9 +10,13 @@
     EXTERN CAPS_LOCK_STATE
     EXTERN marvin_coldstart     ; monitor.asm - cold start
     EXTERN console_select       ; console_select.asm - console selection
-    EXTERN CONSOLE_STATUS, CONSOLE_STATUS_USB ; console_select - force USB fallback
+    EXTERN CONSOLE_STATUS       ; console_select_ram.asm - the active console
+    EXTERN CONSOLE_STATUS_USB   ; system.asm - the value of CONSOLE_STATUS for USB
+    EXTERN CONSOLE_COLUMNS      ; console_ram.asm - console width
     EXTERN ra8875_initialise    ; ra8875.asm - display init
     EXTERN ra8875_console_init  ; console.asm (ra8875-z80-repo) - console state init
+    EXTERN ra8875_console_get_columns ; console.asm (ra8875-z80-repo) - the TFT's width
+    EXTERN ra8875_console_set_text_size ; console.asm (ra8875-z80-repo) - text size
     EXTERN ra8875_console_set_cursor_colour ; console.asm (ra8875-z80-repo) - cursor colour
 ;
 _boot:
@@ -33,9 +37,21 @@ _boot:
     jr @ra8875_failed           ; all attempts failed: fall back to USB console
 @ra8875_ok:
     call ra8875_console_init
+    ld a,RA8875_TEXT_SIZE_DOUBLE ; start at double size, easier to read
+    call ra8875_console_set_text_size
     ld a,RA8875_COL_WHITE       ; cursor colour shows caps lock on
     call ra8875_console_set_cursor_colour
     call console_select
+    ; console width: 0 (no limit) for USB, otherwise the TFT's
+    ld a,(CONSOLE_STATUS)
+    cp CONSOLE_STATUS_USB
+    jr z,@usb
+    call ra8875_console_get_columns
+    jr @columns
+@usb:
+    xor a                       ; 0: no limit
+@columns:
+    ld (CONSOLE_COLUMNS),a
     jp marvin_coldstart
 @ra8875_failed:
     ; RA8875 initialisation failed (no SPI response or memory-clear timeout).
@@ -61,4 +77,6 @@ _boot:
     ;    output path (e.g. usb_puts at the hardware level, bypassing CONSOLE_STATUS).
     ld a,CONSOLE_STATUS_USB
     ld (CONSOLE_STATUS),a
+    xor a                       ; console width 0: no limit, for USB
+    ld (CONSOLE_COLUMNS),a
     jp marvin_coldstart

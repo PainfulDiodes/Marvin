@@ -28,6 +28,7 @@ ENDIF
     ORG SYSTEM_RAMSTART
     INCLUDE "asm/drivers/ra8875_ram.asm"
     INCLUDE "asm/core/console_select_ram.asm"
+    INCLUDE "asm/core/console_ram.asm"
     INCLUDE "asm/drivers/w25q_ram.asm"
     INCLUDE "asm/bdfs/bdfs_ram.asm"
     INCLUDE "asm/drivers/keymatrix_ram.asm"

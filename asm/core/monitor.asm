@@ -27,6 +27,13 @@
     EXTERN ra8875_console_set_cursor_colour
     ENDIF
     ENDIF
+    IFDEF HAS_RA8875
+    EXTERN ra8875_console_set_text_size
+    EXTERN ra8875_console_get_columns
+    EXTERN CONSOLE_COLUMNS
+    EXTERN CMD_M_SIZE_MSG
+    EXTERN CMD_M_CONSOLE_MSG
+    ENDIF
     IFDEF HAS_FLASH
     EXTERN bdfs_init
     EXTERN bdfs_get_drive
@@ -193,6 +200,10 @@ monitor_dispatch:
     IFDEF INCLUDE_BASIC
     cp 'b'
     jp z,_command_basic
+    ENDIF
+    IFDEF HAS_RA8875
+    cp 'm'
+    jp z,_command_text_mode
     ENDIF
     ; ':' = load from intel hex format
     cp ':'
@@ -442,6 +453,51 @@ _basic_caps_on:
     ret
     ENDIF
     ENDIF
+
+    ENDIF
+
+    IFDEF HAS_RA8875
+
+; TEXT SIZE
+
+; m 1 or m 2: set the TFT's text size, normal or double, and the console's width
+_command_text_mode:
+    ld a,(CONSOLE_STATUS)
+    cp CONSOLE_STATUS_BEANBOARD
+    jr z,@skip_space
+    ld hl,CMD_M_CONSOLE_MSG
+    jr @error
+@next:
+    inc hl
+@skip_space:
+    ld a,(hl)
+    cp ' '
+    jr z,@next
+    ; '1' or '2' to RA8875_TEXT_SIZE_NORMAL or RA8875_TEXT_SIZE_DOUBLE; 
+    ; anything else gives a size that isn't known
+    sub '1'
+    ld c,a
+    ; nothing but spaces after the digit?
+@skip_trailing:
+    inc hl
+    ld a,(hl)
+    cp ' '
+    jr z,@skip_trailing
+    cp 0
+    jr nz,@unknown
+    ld a,c
+    call ra8875_console_set_text_size
+    jr nz,@unknown
+    call ra8875_console_get_columns
+    ld (CONSOLE_COLUMNS),a
+    cp a                            ; Z = success
+    ret
+@unknown:
+    ld hl,CMD_M_SIZE_MSG
+@error:
+    call con_puts
+    or 0xff                         ; NZ = error
+    ret
 
     ENDIF
 

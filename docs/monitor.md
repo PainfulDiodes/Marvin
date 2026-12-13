@@ -203,5 +203,13 @@ After that, `b` does a warm start, resuming the existing program and variables, 
 
 On BeanBoard and BeanDeck, `b` also turns caps lock on, in case it has been switched off, since BASIC keywords must be typed in capitals. Returning to the monitor leaves caps lock as it is.
 
+## m command
+
+BeanDeck only. The `m` command sets the size of the text on the TFT display: `m 1` for normal size (100 columns, 30 rows) or `m 2` for double size (50 columns, 15 rows). The screen is cleared, and the prompt starts at the top left. The colours, and the cursor's colour, are kept.
+
+    ]m 2
+
+Anything other than 1 or 2 gives an error, as does `m` when the console is USB rather than the TFT. A reset returns to double size.
+
 ## BeanZeeBytes
 Example programs that can be loaded and run on BeanZee can be found in [BeanZeeBytes](https://github.com/PainfulDiodes/BeanZeeBytes).
