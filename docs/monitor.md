@@ -73,10 +73,11 @@ There are a handful of commands, most of them use a single letter, and command l
 
 ## r command
 
-The (r)ead command will read 16 bytes from memory and output the values to the console:
+The (r)ead command will read 16 bytes from memory and output the values to the console, 8 to a line:
 
     >r
-    0000: 31 FF FF C3 2A 00 DB 00 CB 4F 20 FA DB 01 C9 C5 
+    0000: 31 FF FF C3 2A 00 DB 00 
+    0008: CB 4F 20 FA DB 01 C9 C5 
 
 The r command uses a memory cursor which is initially reset to zero – so the first “r” after a reset will start reading from address zero – where Marvin is located.
 

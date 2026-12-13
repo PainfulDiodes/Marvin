@@ -247,13 +247,16 @@ _command_read:
     ld a,(hl)
     ; end of string?
     cp 0
-    ; yes: no address argument, so skip to read row
-    jr z, @row
+    ; yes: no address argument, so skip to read rows
+    jr z, @rows
     ; parse address (1-4 hex digits) into memory pointer
     call hex_word_val
+@rows:
+    ; 16 bytes as 2 rows of 8
+    ld b,2
 @row:
     ; initialise byte counter - each row will have this many bytes
-    ld c, 0x10
+    ld c,8
     ; print DE content: the read address
     ld a,d
     call con_putchar_hex
@@ -282,6 +285,8 @@ _command_read:
     ; otherwise, new line
     ld a,CHAR_LF
     call con_putchar
+    ; next row, if any
+    djnz @row
     cp a                ; Z = success
     ret
 
