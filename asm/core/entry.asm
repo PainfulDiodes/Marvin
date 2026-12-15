@@ -52,10 +52,9 @@ IFDEF HAS_RA8875
     EXTERN ra8875_console_putchar ; console.asm - RA8875 console write character
     EXTERN ra8875_console_cursor_x ; console.asm - set cursor column
     EXTERN ra8875_console_cursor_y ; console.asm - set cursor row
-    EXTERN ra8875_console_set_cursor_colour ; console.asm - set cursor colour
     EXTERN ra8875_console_set_background_colour ; console.asm - set background colour
-    EXTERN ra8875_console_cursor_hide ; console.asm - hide software cursor
-    EXTERN ra8875_console_cursor_show ; console.asm - show software cursor
+    EXTERN ra8875_console_cursor_hide ; console.asm - hide cursor
+    EXTERN ra8875_console_cursor_show ; console.asm - show cursor
 ENDIF
 IFDEF HAS_FLASH
     EXTERN flash_read           ; w25q.asm - read bytes from flash into RAM
@@ -151,10 +150,10 @@ IFDEF HAS_RA8875
     jp ra8875_console_putchar        ; 0x0076 - ra8875 console write character
     jp ra8875_console_cursor_x      ; 0x0079 - set cursor column (A = col)
     jp ra8875_console_cursor_y      ; 0x007C - set cursor row (A = row, logical)
-    jp ra8875_console_set_cursor_colour ; 0x007F - set cursor colour (RA8875_COL_* in A)
+    jp _stub             ; 0x007F - gap: no longer used, can be removed if the table is reordered
     jp ra8875_console_set_background_colour ; 0x0082 - set console background colour (A = colour)
-    jp ra8875_console_cursor_hide    ; 0x0085 - hide software cursor
-    jp ra8875_console_cursor_show    ; 0x0088 - show software cursor
+    jp ra8875_console_cursor_hide    ; 0x0085 - hide cursor
+    jp ra8875_console_cursor_show    ; 0x0088 - show cursor
 ELSE
     jp _stub             ; 0x006A - ra8875_init
     jp _stub             ; 0x006D - ra8875_putchar
@@ -163,7 +162,7 @@ ELSE
     jp _stub             ; 0x0076 - ra8875_console_putchar
     jp _stub             ; 0x0079 - ra8875_console_cursor_x
     jp _stub             ; 0x007C - ra8875_console_cursor_y
-    jp _stub             ; 0x007F - ra8875_console_set_cursor_colour
+    jp _stub             ; 0x007F - gap: no longer used, can be removed if the table is reordered
     jp _stub             ; 0x0082 - ra8875_console_set_background_colour
     jp _stub             ; 0x0085 - ra8875_console_cursor_hide
     jp _stub             ; 0x0088 - ra8875_console_cursor_show

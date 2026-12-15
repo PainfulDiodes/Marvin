@@ -45,10 +45,10 @@ MARVIN_RA8875_CONSOLE_INIT             EQU 0x0073 ;            initialise consol
 MARVIN_RA8875_CONSOLE_PUTCHAR          EQU 0x0076 ; in: A=char  console write (handles LF, scroll)
 MARVIN_RA8875_CONSOLE_CURSOR_X         EQU 0x0079 ; in: A=col  set cursor column (0..columns-1; 100 or 50 columns)
 MARVIN_RA8875_CONSOLE_CURSOR_Y         EQU 0x007C ; in: A=row  set cursor row (0..rows-1, logical; 30 or 15 rows)
-MARVIN_RA8875_CONSOLE_SET_CURSOR_COLOUR EQU 0x007F ; in: A=colour  set cursor colour (RA8875_COL_*)
+MARVIN_RA8875_CONSOLE_SET_CURSOR_COLOUR EQU 0x007F ; does nothing: a gap, can be removed if the table is reordered
 MARVIN_RA8875_CONSOLE_SET_BG_COLOUR    EQU 0x0082 ; in: A=colour  set console background colour
-MARVIN_RA8875_CONSOLE_CURSOR_HIDE      EQU 0x0085 ; hide software cursor
-MARVIN_RA8875_CONSOLE_CURSOR_SHOW      EQU 0x0088 ; show software cursor
+MARVIN_RA8875_CONSOLE_CURSOR_HIDE      EQU 0x0085 ; hide cursor: console writes are faster
+MARVIN_RA8875_CONSOLE_CURSOR_SHOW      EQU 0x0088 ; show cursor (MARVIN_GETCHAR shows it while waiting, then hides it)
 
 ; Flash cartridge  (beandeck)
 MARVIN_FLASH_READ         EQU 0x008B  ; in: A=addr[23:16] HL=addr[15:0] DE=dest BC=len  read from flash

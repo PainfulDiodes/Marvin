@@ -313,6 +313,8 @@ _t21:
     call MARVIN_USB_PUTS
     ld a, 5
     call MARVIN_RA8875_CONSOLE_CURSOR_X ; cursor should move to column 5
+    ld a, 'X'
+    call MARVIN_RA8875_CONSOLE_PUTCHAR
     ld hl, msg_t21_note
     call MARVIN_USB_PUTS
     ld hl, msg_anykey
@@ -327,6 +329,8 @@ _t22:
     call MARVIN_USB_PUTS
     ld a, 2
     call MARVIN_RA8875_CONSOLE_CURSOR_Y ; cursor should move to row 2
+    ld a, 'Y'
+    call MARVIN_RA8875_CONSOLE_PUTCHAR
     ld hl, msg_t22_note
     call MARVIN_USB_PUTS
     ld hl, msg_anykey
@@ -339,8 +343,7 @@ _t22:
 _t23:
     ld hl, msg_t23
     call MARVIN_USB_PUTS
-    ld a, 0x04                     ; RA8875_COL_YELLOW
-    call MARVIN_RA8875_CONSOLE_SET_CURSOR_COLOUR
+    call MARVIN_RA8875_CONSOLE_SET_CURSOR_COLOUR ; stub - returns immediately
     ld hl, msg_t23_note
     call MARVIN_USB_PUTS
     ld hl, msg_anykey
@@ -512,21 +515,21 @@ msg_t21:
     db "  Setting cursor column to 5...\n", 0
 
 msg_t21_note:
-    db "  TFT cursor should move to column 5.\n", 0
+    db "  TFT should show X in column 5 (the sixth).\n", 0
 
 msg_t22:
     db "\n[22/25] MARVIN_RA8875_CONSOLE_CURSOR_Y\n"
     db "  Setting cursor row to 2...\n", 0
 
 msg_t22_note:
-    db "  TFT cursor should move to row 2.\n", 0
+    db "  TFT should show Y in row 2 (the third), after the X.\n", 0
 
 msg_t23:
     db "\n[23/25] MARVIN_RA8875_CONSOLE_SET_CURSOR_COLOUR\n"
-    db "  Setting cursor colour to yellow (04)...\n", 0
+    db "  Calling the stub (no longer used)...\n", 0
 
 msg_t23_note:
-    db "  TFT cursor should be yellow.\n", 0
+    db "  No change on the TFT.\n", 0
 
 msg_t24:
     db "\n[24/25] MARVIN_RA8875_CONSOLE_SET_BG_COLOUR\n"

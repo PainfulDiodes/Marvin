@@ -17,7 +17,8 @@
     EXTERN ra8875_console_init  ; console.asm (ra8875-z80-repo) - console state init
     EXTERN ra8875_console_get_columns ; console.asm (ra8875-z80-repo) - the TFT's width
     EXTERN ra8875_console_set_text_size ; console.asm (ra8875-z80-repo) - text size
-    EXTERN ra8875_console_set_cursor_colour ; console.asm (ra8875-z80-repo) - cursor colour
+    EXTERN ra8875_console_cursor_hide ; console.asm (ra8875-z80-repo) - hide the cursor
+    EXTERN ra8875_console_set_cursor_shape ; console.asm (ra8875-z80-repo) - cursor shape
 ;
 _boot:
     ld bc,0x0D00                ; power-up debounce delay (~12ms at 10MHz)
@@ -37,10 +38,11 @@ _boot:
     jr @ra8875_failed           ; all attempts failed: fall back to USB console
 @ra8875_ok:
     call ra8875_console_init
+    call ra8875_console_cursor_hide ; faster: con_getchar shows it while waiting for a key
     ld a,RA8875_TEXT_SIZE_DOUBLE ; start at double size, easier to read
     call ra8875_console_set_text_size
-    ld a,RA8875_COL_WHITE       ; cursor colour shows caps lock on
-    call ra8875_console_set_cursor_colour
+    ld a,RA8875_CURSOR_BLOCK    ; a block cursor shows caps lock on
+    call ra8875_console_set_cursor_shape
     call console_select
     ; console width: 0 (no limit) for USB, otherwise the TFT's
     ld a,(CONSOLE_STATUS)

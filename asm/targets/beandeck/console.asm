@@ -12,15 +12,37 @@
     EXTERN key_readchar
     EXTERN ra8875_console_putchar
     EXTERN ra8875_console_puts
-    EXTERN ra8875_console_set_cursor_colour
+    EXTERN ra8875_console_cursor_show
+    EXTERN ra8875_console_cursor_hide
+    EXTERN ra8875_console_set_cursor_shape
     EXTERN CAPS_LOCK_STATE, QWERTY_CAPS
 
-; wait for a character and return in A
+; wait for a character and return in A, with the cursor on while waiting
 con_getchar:
+    call con_cursor_on
+@wait:
     call con_readchar
     cp 0
-    ret nz
-    jr con_getchar
+    jr z,@wait
+    jp con_cursor_off
+
+; turn the console's cursor on, and off, around a blocking read
+; only the TFT needs it, as it writes faster with its cursor hidden: a USB terminal shows its own cursor
+; preserve all registers
+con_cursor_on:
+    push af
+    ld a,(CONSOLE_STATUS)
+    and CONSOLE_STATUS_BEANBOARD
+    call nz,ra8875_console_cursor_show
+    pop af
+    ret
+con_cursor_off:
+    push af
+    ld a,(CONSOLE_STATUS)
+    and CONSOLE_STATUS_BEANBOARD
+    call nz,ra8875_console_cursor_hide
+    pop af
+    ret
 
 ; read a character from the console and return in A - return 0 if there is no character
 con_readchar:
@@ -41,13 +63,13 @@ con_readchar:
     ld a,(CAPS_LOCK_STATE)
     xor 0x01
     ld (CAPS_LOCK_STATE),a
-    ; set cursor colour to reflect new caps lock state
+    ; set cursor shape to reflect new caps lock state
     or a                                ; test new value (flags survive the ld above)
-    ld a,RA8875_COL_WHITE
-    jr nz,@caps_colour                  ; caps on: use white
-    ld a,RA8875_COL_GREEN               ; caps off: use green
-@caps_colour:
-    call ra8875_console_set_cursor_colour
+    ld a,RA8875_CURSOR_BLOCK
+    jr nz,@caps_shape                   ; caps on: block
+    ld a,RA8875_CURSOR_UNDERLINE        ; caps off: underline
+@caps_shape:
+    call ra8875_console_set_cursor_shape
     xor a               ; return 0 (consume keypress)
     jr @end
 @usb:

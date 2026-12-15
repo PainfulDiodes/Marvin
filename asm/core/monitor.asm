@@ -24,7 +24,7 @@
     EXTERN START
     EXTERN WARM
     IFDEF HAS_RA8875
-    EXTERN ra8875_console_set_cursor_colour
+    EXTERN ra8875_console_set_cursor_shape
     ENDIF
     ENDIF
     IFDEF HAS_RA8875
@@ -442,7 +442,7 @@ _command_basic:
 
     IFDEF HAS_KEYBOARD
 ; _basic_caps_on: turn caps lock on for BASIC, whose keywords must be typed in capitals,
-; in case it has been switched off; on beandeck the cursor turns white to match
+; in case it has been switched off; on beandeck the cursor becomes a block to match
 ; destroys: AF
 _basic_caps_on:
     ld a,1
@@ -452,8 +452,8 @@ _basic_caps_on:
     ld a,(CONSOLE_STATUS)
     cp CONSOLE_STATUS_BEANBOARD
     ret nz
-    ld a,RA8875_COL_WHITE
-    jp ra8875_console_set_cursor_colour ; preserves all registers
+    ld a,RA8875_CURSOR_BLOCK
+    jp ra8875_console_set_cursor_shape ; preserves all registers
     ELSE
     ret
     ENDIF

@@ -18,7 +18,7 @@ Drivers
 
 Console
 
-* Caps lock is on after power-up and after a reset on beanboard and beandeck, since BBC BASIC keywords must be typed in capitals; on beandeck the cursor starts white to show it
+* Caps lock is on after power-up and after a reset on beanboard and beandeck, since BBC BASIC keywords must be typed in capitals
 * `b` turns caps lock on when starting BASIC, in case it has been switched off
 * The console selection is kept over a reset (a magic number in RAM tells a reset from a power-up): Shift-Reset selects USB, Ctrl-Reset the keyboard and display, and a plain reset keeps the previous console. After power-up it is the keyboard and display, as before
 * `key_modifiers` (ABI `0x0067`) also reports Ctrl (`MOD_KEY_CONTROL`)
@@ -26,6 +26,9 @@ Console
 * Two text sizes on the beandeck's TFT: normal (100x30) and double (50x15), set with the new monitor command `m 1` or `m 2`. Marvin starts at double size, after power-up and after a reset
 * `CONSOLE_COLUMNS` holds the console's width in characters, for code that needs to fit its output: 0 (no limit) for USB, 20 for the beanboard LCD, and 100 or 50 for the TFT. Each target's boot code sets it, from its display driver
 * Faster scrolling on the beandeck's TFT: the new bottom row is cleared with an RA8875 BTE (Block Transfer Engine) fill, rather than by writing a space to every column. BASIC benchmark printing 2000 lines takes 57 seconds rather than 72 at normal text size.
+* The beandeck's TFT uses the RA8875's own cursor in place of one drawn by the console, so printing is faster: the same benchmark takes 24 seconds rather than 57 at normal text size. It blinks, and shows only while Marvin waits for a key (`MARVIN_GETCHAR`, line entry, BASIC's `INPUT` and `GET`): not while a program runs, nor during `INKEY`. A program that reads keys with `MARVIN_READCHAR` can show it with `MARVIN_RA8875_CONSOLE_CURSOR_SHOW`, and hide it with `MARVIN_RA8875_CONSOLE_CURSOR_HIDE`
+* The cursor's shape shows caps lock on the beandeck's TFT, rather than its colour: a block for on, an underline for off. `MARVIN_RA8875_CONSOLE_SET_CURSOR_COLOUR` (`0x007F`) now does nothing
+* Backspace on the TFT (character 8) moves the cursor back without erasing the character; line entry in the monitor and BASIC erases it as before
 
 Monitor
 
