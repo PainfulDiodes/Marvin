@@ -1,5 +1,7 @@
 ; console_select_ram.asm - RAM for console selection
-; Included in the target's RAM section at the end of its marvin.asm
+; Included first in the target's RAM section at the end of its marvin.asm, so that these
+; stay at SYSTEM_RAMSTART whatever the other RAM files hold, and a build loaded into RAM
+; finds the setting left by the ROM
 
     PUBLIC CONSOLE_STATUS
 

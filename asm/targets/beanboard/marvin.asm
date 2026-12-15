@@ -22,7 +22,7 @@ ENDIF
 ; Must stay at the end of the module: z80asm cannot switch back to the code section.
     SECTION marvin_ram
     ORG SYSTEM_RAMSTART
-    INCLUDE "asm/core/console_select_ram.asm"
+    INCLUDE "asm/core/console_select_ram.asm" ; first: keeps the console setting at a fixed address
     INCLUDE "asm/core/console_ram.asm"
     INCLUDE "asm/drivers/hd44780_ram.asm"
     INCLUDE "asm/drivers/keymatrix_ram.asm"
