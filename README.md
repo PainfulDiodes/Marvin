@@ -15,7 +15,7 @@ The build optionally embeds *RT Russell's [BBCZ80](https://github.com/PainfulDio
 
 Marvin provides the glue between BBCZ80 and the hardware. Marvin console I/O and BFDS filesystem are connected:`SAVE` and `LOAD` read and write BDFS files and `*` commands are dispatched to the Marvin monitor (e.g. file directory)
 
-A second [ra8875-z80 driver](https://github.com/PainfulDiodes/ra8875-z80) git submodule is added for the beandeck target. This provides low-level interaction with an Adafruit RA8875 TFT controller, configured for an 800x480 TFT display, and a simple console layer for the display supporting a software cursor, wrapping and scrolling.
+A second [ra8875-z80 driver](https://github.com/PainfulDiodes/ra8875-z80) git submodule is added for the beandeck target. This provides low-level interaction with an Adafruit RA8875 TFT controller, configured for an 800x480 TFT display, and a simple console layer for the display supporting a cursor, wrapping and scrolling.
 
 ## Building
 
