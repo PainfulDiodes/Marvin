@@ -61,6 +61,8 @@ When sending responses back to the console, Marvin will terminate lines with \r\
 
 This behaviour has been found to work with VT100/ANSI terminal emulation, e.g. GNU screen.
 
+If the terminal emulator is opened after a reset to USB, the welcome message may be cut short, with no prompt. Marvin sends the message without waiting for a terminal, so it is probably held in the UM245R until the port is opened, when all but the first USB packet (62 characters) is lost. Marvin is running normally: press Enter to get a prompt. To see the whole message, open the terminal emulator before resetting.
+
 A command line can be up to 255 characters long. Characters typed after that are ignored and not echoed, but backspace, escape and carriage return still work.
 
 Backspace for correcting a command is supported - back to the start of the current line. Hitting the escape key (\e) will cause everything on the current line to be ignored, and move to a new line and new prompt.
