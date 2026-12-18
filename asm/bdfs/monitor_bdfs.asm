@@ -59,15 +59,7 @@ monitor_bdfs_format:
     call con_puts                    ; "Format "
     ld a, b
     call con_putchar                 ; drive letter
-    ld hl, _MSG_FORMAT_CONF_POST
-    call con_puts                    ; "? y/n "
-    call con_getchar
-    ld b, a                          ; save response before echo clobbers A
-    call con_putchar                 ; echo
-    ld a, CHAR_LF
-    call con_putchar
-    ld a, b
-    cp 'y'
+    call _confirm                    ; "? y/n ", Z = go ahead
     jr z, @confirmed
     pop hl                           ; discard name ptr: user declined
     cp a                             ; Z = success (user declined, not an error)
@@ -472,15 +464,7 @@ monitor_bdfs_delete:
     pop hl                            ; HL = filename ptr
     push hl                           ; save for bdfs_file_delete
     call con_puts                     ; filename (null-terminated in COMMAND_BUFFER)
-    ld hl, _MSG_FORMAT_CONF_POST
-    call con_puts                     ; "? y/n "
-    call con_getchar
-    ld b, a
-    call con_putchar                  ; echo
-    ld a, CHAR_LF
-    call con_putchar
-    ld a, b
-    cp 'y'
+    call _confirm                     ; "? y/n ", Z = go ahead
     pop hl                            ; filename ptr
     jr nz, @cancelled
     call bdfs_file_delete             ; HL=filename; Z=ok, NZ=error A=BDFS_ERR_*
@@ -505,6 +489,27 @@ monitor_bdfs_delete:
     ret
 
 ; helpers
+
+; _confirm: finish a confirmation prompt with "? y/n ", read a key and echo it.
+; y or Y goes ahead; any other key prints "Cancelled"
+; out: Z = go ahead, NZ = cancelled
+; destroys: AF, B, HL
+_confirm:
+    ld hl, _MSG_CONF_POST
+    call con_puts                     ; "? y/n "
+    call con_getchar
+    ld b, a                           ; save response before echo clobbers A
+    call con_putchar                  ; echo
+    ld a, CHAR_LF
+    call con_putchar
+    ld a, b
+    or 20h                            ; fold Y to y (caps lock is on after a reset)
+    cp 'y'
+    ret z
+    ld hl, _MSG_CANCELLED
+    call con_puts
+    or 0FFh                           ; NZ = cancelled
+    ret
 
 ; _print_entry_name: print 8.3 filename from BDFS_ENT_BUF, trimmed (e.g. "HELLO.TXT")
 ; destroys: AF, BC, HL
@@ -641,7 +646,8 @@ _bdfs_command_error:
 
 ; strings
 _MSG_FORMAT_CONF_PRE:   db "Format ", 0
-_MSG_FORMAT_CONF_POST:  db "? y/n ", 0
+_MSG_CONF_POST:         db "? y/n ", 0
+_MSG_CANCELLED:         db "Cancelled", CHAR_LF, 0
 _MSG_FORMAT_PRE:        db "Formatting drive ", 0
 _MSG_FORMAT_OK:         db "Format ok - ", 0
 _MSG_INDENT:            db "  ", 0

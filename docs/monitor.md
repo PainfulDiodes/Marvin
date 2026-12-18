@@ -69,9 +69,11 @@ Backspace for correcting a command is supported - back to the start of the curre
 
 Spaces between a command and its arguments are optional. This allows for very compact commands, or for commands to be spaced out to make them easier to read.
 
-Values are entered in hexadecimal (no prefix or suffix) and upper or lower case letters may be used for these values. Addresses and lengths are 16-bit values of 1 to 4 digits, ended by a space or the end of the line, so `200` and `0200` are the same address. Data bytes are always 2 digits, and spaces between them are optional.
+The monitor is case insensitive: commands, values, file names and answers to confirmations can be typed in either case, so `r0040` and `R0040` are the same command.
 
-There are a handful of commands, most of them use a single letter, and command letters can be typed in either case: `r0040` and `R0040` are the same command.
+Values are entered in hexadecimal (no prefix or suffix). Addresses and lengths are 16-bit values of 1 to 4 digits, ended by a space or the end of the line, so `200` and `0200` are the same address. Data bytes are always 2 digits, and spaces between them are optional.
+
+There are a handful of commands, and most of them use a single letter.
 
 ## r command
 
@@ -258,7 +260,7 @@ The cartridge isn't checked until the drive is used, so selecting an empty slot 
 
 ### f command
 
-(F)ormats the selected drive, **removing all its files**, after asking for confirmation. Type `y` (lower case) to go ahead; any other key cancels.
+(F)ormats the selected drive, **removing all its files**, after asking for confirmation. Type `y` to go ahead; any other key cancels, and `Cancelled` is shown.
 
     A]f games
     Format A? y/n y
