@@ -120,8 +120,10 @@ See: [monitor](docs/monitor.md)
 
 RT Russell's Z80 BASIC interpreter can be launched from the monitor prompt:
 
-- `b` - cold start (clears variables and program)
-- `B` - warm start (retains existing program)
+- `b` - warm start (retains existing program and variables) if BASIC has been started since power-up, otherwise cold start
+- `b*` - cold start (clears variables and program)
+
+As with all monitor commands, the letter can be typed in either case.
 
 From BASIC you can access BDFS with `SAVE "name.ext"` and `LOAD "name.ext"`. If the filename extension is missed, ".BBC" is assumed. You may also use `*` to run any monitor command.
 

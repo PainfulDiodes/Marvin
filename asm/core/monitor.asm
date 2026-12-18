@@ -405,7 +405,6 @@ _command_load:
 
 ; BASIC
 
-; b: BBC BASIC cold start, B: warm start
 ; b: start BBC BASIC - warm (resuming the program) if BASIC has been cold-started since
 ; power-up, otherwise cold; b* always cold
 ; _BASIC_MAGIC is set by the cold start and survives a reset, but not a power cycle

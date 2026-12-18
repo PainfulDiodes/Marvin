@@ -656,4 +656,4 @@ _MSG_LOADED:            db "Loaded ", 0
 _MSG_LOAD_USAGE:        db "l <name.ext> [<addr>]", CHAR_LF, 0
 _MSG_DELETE_CONF_PRE:   db "Delete ", 0
 _MSG_DEL_OK:            db "Deleted ", 0
-_MSG_DELETE_USAGE:      db "k <name.ext>", CHAR_LF, 0
+_MSG_DELETE_USAGE:      db "e <name.ext>", CHAR_LF, 0

@@ -43,11 +43,11 @@ Port 6 / 7 : GPIO
 ## Basic interaction
 When BeanZee is reset it responds with a Marvin welcome message and a prompt, similar to:
 
-    MARVIN
-    A super simple monitor program for Z80 homebrew
+    MARVIN 1.5 20261217
+    Z80 homebrew monitor program
     (c) Stephen Willcock 2024
     https://github.com/PainfulDiodes
-    >
+    ]
 
 *Using BeanBoard, either the BeanZee USB or the BeanBoard keyboard and display can be used for the console. The default console input/output for BeanBoard is the keyboard and LCD display. Holding down the BeanBoard Shift key when resetting BeanZee will switch to using the USB for the console, and holding down Ctrl will switch to using the BeanBoard keyboard/display. Resetting without either key keeps the console that was in use before the reset; after power-up it is the BeanBoard keyboard/display.*
 
@@ -77,50 +77,57 @@ There are a handful of commands, most of them use a single letter, and command l
 
 The (r)ead command will read 16 bytes from memory and output the values to the console, 8 to a line:
 
-    >r
-    0000: 31 FF FF C3 2A 00 DB 00 
-    0008: CB 4F 20 FA DB 01 C9 C5 
+    ]r
+    0000: 31 FF FF C3 D7 00 00 00 
+    0008: C3 00 00 00 00 00 00 00 
 
 The r command uses a memory cursor which is initially reset to zero – so the first “r” after a reset will start reading from address zero – where Marvin is located.
 
 The cursor will move forward with subsequent reads:
 
-    >r
-    0000: 31 FF FF C3 2A 00 DB 00 CB 4F 20 FA DB 01 C9 C5 
-    >r
-    0010: 47 DB 00 CB 47 20 FA 78 D3 01 C1 C9 E5 7E FE 00 
-    >r
-    0020: 28 06 D3 01 23 C3 1D 00 E1 C9 11 00 00 21 77 01 
-    >
+    ]r
+    0000: 31 FF FF C3 D7 00 00 00 
+    0008: C3 00 00 00 00 00 00 00 
+    ]r
+    0010: C3 00 00 00 00 00 00 00 
+    0018: C3 00 00 00 00 00 00 00 
+    ]r
+    0020: C3 00 00 00 00 00 00 00 
+    0028: C3 00 00 00 00 00 00 00 
+    ]
 
 You can also specify a memory location as a parameter after the r command, this will move the cursor to the address you provide:
 
-    >r001a
-    001A: C1 C9 E5 7E FE 00 28 06 D3 01 23 C3 1D 00 E1 C9 
-    >r
-    002A: 11 00 00 21 77 01 CD 1C 00 21 00 80 3E 3E CD 0F 
-    >
+    ]r001a
+    001A: 00 00 00 00 00 00 C3 00 
+    0022: 00 00 00 00 00 00 C3 00 
+    ]r
+    002A: 00 00 00 00 00 00 C3 00 
+    0032: 00 00 00 00 00 00 C3 00 
+    ]
 
 As whitespace is ignored – “r001a” and “r 001a” are treated the same.
 
 Leading zeros can be left out:
 
-    >r200
-    0200: 64 0A 00 4E 6F 20 64 61 74 61 20 74 6F 20 77 72 
-    >
+    ]r200
+    0200: F8 FE 00 C8 23 FE 41 38 
+    0208: 06 FE 5B 30 02 F6 20 FE 
+    ]
 
 ## x command
 
 The e(x)ecute command causes the CPU to jump to and continue executing from a given address. In the example, the command is to execute from address zero, which is where Marvin starts, so Marvin initialises:
 
-    >r0
-    0000: 31 FF FF C3 2A 00 DB 00 CB 4F 20 FA DB 01 C9 C5 
-    >x0000
-    MARVIN
-    A super simple monitor program for Z80 homebrew
+    ]r0
+    0000: 31 FF FF C3 D7 00 00 00 
+    0008: C3 00 00 00 00 00 00 00 
+    ]x0000
+    MARVIN 1.5 20261217
+    Z80 homebrew monitor program
     (c) Stephen Willcock 2024
     https://github.com/PainfulDiodes
-    >
+    ]
 
 Doing an e(x)ecute Without an address will execute from the bottom of user RAM (0x8000).
 
@@ -164,20 +171,27 @@ Taking the first line:
 * 3E0AD3013E48D3013E65D3013E6CD301 is the actual data to be loaded (in hex)  
 * F5 is a checksum that can be used to test the integrity of the data  
 
-A program prepared as an Intel HEX format file may be loaded into memory by sending the file via a terminal emulator, and then it can be executed using the x command. Each line of the file is taken as a command, and hence the prompt “>” appears as each line is processed:
+A program prepared as an Intel HEX format file may be loaded into memory by sending the file via a terminal emulator, and then it can be executed using the x command. Each line of the file is taken as a command, and hence the prompt “]” appears as each line is processed:
 
-    MARVIN
-    A super simple monitor program for Z80 homebrew
+    MARVIN 1.5 20261217
+    Z80 homebrew monitor program
     (c) Stephen Willcock 2024
     https://github.com/PainfulDiodes
 
-    >:109000003E0AD3013E48D3013E65D3013E6CD301F5
-    >:109010003E6CD3013E6FD3013E21D3013E0AD30102
-    >:05902000D301C30000B4
-    >:00000001FF
-    >x 9000
+    ]:109000003E0AD3013E48D3013E65D3013E6CD301F5
+    ]:109010003E6CD3013E6FD3013E21D3013E0AD30102
+    ]:05902000D301C30000B4
+    ]:00000001FF
+    ]x 9000
 
     Hello!
+    MARVIN 1.5 20261217
+    Z80 homebrew monitor program
+    (c) Stephen Willcock 2024
+    https://github.com/PainfulDiodes
+    ]
+
+This program ends by jumping to address zero, which restarts Marvin.
 
 Marvin only supports a subset of the Intel HEX specification. For example:  
 
@@ -190,15 +204,15 @@ Marvin only supports a subset of the Intel HEX specification. For example:
 
 The `b` command launches BBC BASIC. The first time after power-up it does a cold start, clearing variables and any program:
 
-    $b
+    ]b
 
-    BBC BASIC (Z80) Version 3.00
-    (C) Copyright R.T.Russell 1987
+    BBC BASIC (Z80) Version 5.00
+    (C) Copyright R.T.Russell 2025
     >
 
 After that, `b` does a warm start, resuming the existing program and variables, for example after `QUIT` or a reset:
 
-    $b
+    ]b
 
     >
 
@@ -213,6 +227,91 @@ BeanDeck only. The `m` command sets the size of the text on the TFT display: `m 
     ]m 2
 
 Anything other than 1 or 2 gives an error, as does `m` when the console is USB rather than the TFT. A reset returns to double size.
+
+## ? command
+
+The `?` command lists the commands available in the current build.
+
+## ; command
+
+Anything on a line after `;` at the start is ignored, so it can be used for comments, for example in a file of commands sent from a terminal emulator:
+
+    ]; this is a comment
+    ]
+
+## File commands
+
+BeanDeck only. These commands work with files on flash storage cartridges, using the BeanDeck File System (BDFS).
+
+There are six drives, A to F, one for each cartridge slot. At startup Marvin selects the first drive that has a cartridge, and the prompt shows the selected drive's letter, e.g. `A]`. With no cartridge fitted the prompt is just `]`.
+
+File names have up to 8 characters, optionally followed by a dot and an extension of up to 3. Longer names are cut to fit, and letters are converted to upper case. File sizes are shown in hexadecimal.
+
+### @ command
+
+Selects a drive. The letter follows the `@` with no space between them:
+
+    A]@b
+    B]
+
+The cartridge isn't checked until the drive is used, so selecting an empty slot only gives an error ("No device in slot") on the next file command.
+
+### f command
+
+(F)ormats the selected drive, **removing all its files**, after asking for confirmation. Type `y` (lower case) to go ahead; any other key cancels.
+
+    A]f games
+    Format A? y/n y
+    Formatting drive A
+    W25Q16 2MB [EF4015]
+    Format ok - GAMES
+    A]
+
+The volume name is optional, up to 11 characters, and is converted to upper case. Without one, the drive is named after its letter, e.g. `BDFS-A`.
+
+### d command
+
+Lists the (d)irectory of the selected drive: the cartridge type, the volume name, then each file with its size. If there are deleted files, they are counted at the end:
+
+    A]d
+    W25Q16 2MB [EF4015]
+    GAMES
+      HELLO    BIN 0025
+      DATA         1000
+    2 file(s)
+    1 deleted
+    A]
+
+`d*` lists the deleted files too, each marked `(deleted)`.
+
+### s command
+
+(S)aves an area of memory to a file. The parameters are the file name, the start address and the length:
+
+    A]s hello.bin 9000 25
+    Saved HELLO.BIN 9000 0025
+    A]
+
+Without a length, 0x1000 bytes (4k) are saved, and without an address, they are saved from 0x8000. The largest file is 0xF000 bytes. An existing file isn't replaced: saving with the same name gives a "File exists" error, so delete the old file first.
+
+### l command
+
+(L)oads a file into memory at the given address, or at 0x8000 without one. The address it was saved from isn't stored with the file.
+
+    A]l hello.bin 9000
+    Loaded HELLO.BIN 9000 0025
+    A]
+
+### e command
+
+(E)rases a file, after asking for confirmation in the same way as `f`:
+
+    A]e hello.bin
+    Delete hello.bin? y/n y
+    Deleted HELLO.BIN
+    A]
+
+The file is only marked as deleted. New files are stored after the last remaining file, so space freed before that file can't be used again until the drive is formatted.
 
 ## BeanZeeBytes
 Example programs that can be loaded and run on BeanZee can be found in [BeanZeeBytes](https://github.com/PainfulDiodes/BeanZeeBytes).
