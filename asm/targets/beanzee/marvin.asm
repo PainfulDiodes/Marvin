@@ -20,4 +20,7 @@ ENDIF
     SECTION marvin_ram
     ORG SYSTEM_RAMSTART
     INCLUDE "asm/core/console_ram.asm"
+IFDEF INCLUDE_BASIC
+    INCLUDE "asm/BBCZ80/mos_ram.asm"
+ENDIF
     INCLUDE "asm/core/monitor_ram.asm"      ; last: the command buffer grows toward the stack

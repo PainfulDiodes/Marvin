@@ -26,4 +26,7 @@ ENDIF
     INCLUDE "asm/core/console_ram.asm"
     INCLUDE "asm/drivers/hd44780_ram.asm"
     INCLUDE "asm/drivers/keymatrix_ram.asm"
+IFDEF INCLUDE_BASIC
+    INCLUDE "asm/BBCZ80/mos_ram.asm"
+ENDIF
     INCLUDE "asm/core/monitor_ram.asm"      ; last: the command buffer grows toward the stack

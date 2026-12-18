@@ -29,6 +29,7 @@ Console
 * The beandeck's TFT uses the RA8875's own cursor in place of one drawn by the console, so printing is faster: the same benchmark takes 24 seconds rather than 57 at normal text size. It blinks, and shows only while Marvin waits for a key (`MARVIN_GETCHAR`, line entry, BASIC's `INPUT` and `GET`): not while a program runs, nor during `INKEY`. A program that reads keys with `MARVIN_READCHAR` can show it with `MARVIN_RA8875_CONSOLE_CURSOR_SHOW`, and hide it with `MARVIN_RA8875_CONSOLE_CURSOR_HIDE`
 * The cursor's shape shows caps lock on the beandeck's TFT, rather than its colour: a block for on, an underline for off. `MARVIN_RA8875_CONSOLE_SET_CURSOR_COLOUR` (`0x007F`) now does nothing
 * Backspace on the TFT (character 8) moves the cursor back without erasing the character; line entry in the monitor and BASIC erases it as before
+* Improve keyboard debounce: The keyboard waits for its debounce delay only after a key is pressed or released, so a scan that finds no change returns at once. Before, every scan waited, about 50ms
 
 Monitor
 
@@ -39,6 +40,11 @@ Monitor
 * Address and length arguments (`r`, `w`, `x`, and BDFS `s` and `l`) are read as 16-bit values of 1-4 hex digits by a new `hex_word_val`, so `r200` reads from `0x0200` and `s NAME 8000 B80` saves `0x0B80` bytes. Previously they were read as two 2-digit bytes: a shorter value was misread (the length above as `0xB800`), and `r02` meant `0x0200`
 * The `?` help fits the TFT's double size, 50 columns and 15 rows: shorter lines, and related commands sharing a line (`b, b*` and `d, d*`)
 * `r` prints its 16 bytes as two lines of 8, each starting with its address, to fit the TFT's 50 columns
+
+BBC BASIC
+
+* Escape stops a running program, from the keyboard or USB. BASIC's MOS kept its state in ROM, where it couldn't change, so the console was never polled and the escape flag could never be set. It is now in system RAM
+* A key typed while a program runs is kept for the next `GET` or `INKEY`
 
 BDFS
 

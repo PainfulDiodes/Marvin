@@ -33,6 +33,8 @@
     PUBLIC OSCLI
     PUBLIC OSCALL
 ;
+TRAP_INTERVAL EQU 20    ; TRAP polls the console once in this many calls (one a program line)
+;
     EXTERN ESCAPE       ; MAIN.Z80 - escape handler
     EXTERN EXTERR       ; MAIN.Z80 - external error
     EXTERN CRLF         ; MAIN.Z80 - output CR+LF
@@ -48,6 +50,10 @@
     EXTERN monitor_dispatch ; monitor - parse and dispatch command from HL
     EXTERN COMMAND_BUFFER   ; monitor - command buffer
     EXTERN SYSTEM_RAMSTART  ; system - start of Marvin system RAM
+;
+    EXTERN BASIC_TRAP_COUNT ; mos_ram.asm - calls of TRAP until the next escape poll
+    EXTERN BASIC_FLAGS      ; mos_ram.asm - escape flags
+    EXTERN BASIC_INKEY      ; mos_ram.asm - key buffered by the escape poll
 ;
 IFDEF HAS_FLASH
     INCLUDE "asm/bdfs/bdfs.inc"
@@ -80,13 +86,11 @@ ERR_EXTERNAL EQU 254    ; error number for externally-generated errors passed to
 ;   Destroys: A,B,C,D,E,H,L,F
 ;
 OSINIT:
+    LD A,TRAP_INTERVAL
+    LD (BASIC_TRAP_COUNT),A ; First poll after TRAP_INTERVAL calls
     XOR A
-    LD B,INILEN
-    LD HL,_FLAGS
-CLRTAB:
-    LD (HL),A               ; Clear local state
-    INC HL
-    DJNZ CLRTAB
+    LD (BASIC_FLAGS),A      ; No escape pending, escape enabled
+    LD (BASIC_INKEY),A  ; No buffered key
     LD HL,ACCS
     LD (HL),CR              ; No auto-run file
 IFDEF RAM_ORG
@@ -128,11 +132,11 @@ PROMPT:
 ;   Destroys: A,F
 ;
 OSRDCH:
-    LD A,(_INKEY)       ; Check for buffered key
+    LD A,(BASIC_INKEY)  ; Check for buffered key
     OR A
     JR Z,@CALL
     PUSH HL
-    LD HL,_INKEY
+    LD HL,BASIC_INKEY
     LD (HL),0           ; Clear buffer
     POP HL
     RET
@@ -150,9 +154,9 @@ OSRDCH:
 ;   Destroys: A,H,L,F
 ;
 OSKEY:
-    LD A,(_INKEY)       ; Check buffered key
+    LD A,(BASIC_INKEY)  ; Check buffered key
     PUSH HL
-    LD HL,_INKEY
+    LD HL,BASIC_INKEY
     LD (HL),0
     POP HL
     OR A
@@ -180,7 +184,7 @@ OSKEY:
     SCF
     RET NZ              ; Non-ESC key, carry set
     PUSH HL             ; ESC pressed
-    LD HL,_FLAGS
+    LD HL,BASIC_FLAGS
     BIT 6,(HL)          ; Escape disabled?
     JR NZ,@ESCDIS
     SET 7,(HL)          ; Set escape flag
@@ -241,7 +245,7 @@ OSLINE:
 @ESC:
     LD (HL),CR          ; Terminate line
     CALL CRLF
-    LD HL,_FLAGS
+    LD HL,BASIC_FLAGS
     RES 7,(HL)          ; Clear escape flag
     JP ESCAPE           ; Abort
 ;
@@ -253,22 +257,23 @@ OSLINE:
 ;   Destroys: A,H,L,F
 ;
 TRAP:
-    LD HL,_TRPCNT
+    LD HL,BASIC_TRAP_COUNT
     DEC (HL)
     CALL Z,_TEST
 LTRAP:
-    LD A,(_FLAGS)
+    LD A,(BASIC_FLAGS)
     OR A
     RET P               ; Bit 7 clear, no escape
-    LD HL,_FLAGS        ; Escape pending
+    LD HL,BASIC_FLAGS   ; Escape pending
     RES 7,(HL)          ; Acknowledge
     JP ESCAPE           ; Abort
 ;
 ;_TEST - Non-blocking keyboard poll for ESCape.
+;   Inputs: HL = BASIC_TRAP_COUNT
 ;   Destroys: A,F
 ;
 _TEST:
-    LD (HL),20          ; Reset trap counter
+    LD (HL),TRAP_INTERVAL ; Reset trap counter
     CALL con_readchar ; Non-blocking poll
     OR A
     RET Z               ; No data
@@ -278,10 +283,10 @@ _TEST:
 @NOTLF:
     CP ESC
     JR Z,@ESC
-    LD (_INKEY),A       ; Buffer non-ESC key
+    LD (BASIC_INKEY),A  ; Buffer non-ESC key
     RET
 @ESC:
-    LD HL,_FLAGS
+    LD HL,BASIC_FLAGS
     BIT 6,(HL)          ; Escape disabled?
     RET NZ
     SET 7,(HL)          ; Set escape flag
@@ -472,21 +477,6 @@ GETEXT:
     LD DE,0
     LD HL,0
     RET
-;
-;
-; ---- Local State ----
-;
-; Flags byte:
-;   Bit 6: Escape disabled
-;   Bit 7: Escape flag (pending escape)
-;
-_TRPCNT:
-    DEFB 20
-_FLAGS:
-    DEFB 0
-_INKEY:
-    DEFB 0
-INILEN  EQU $-_FLAGS
 ;
 ;
 IFDEF HAS_FLASH

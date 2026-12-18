@@ -25,13 +25,16 @@ _CTRL_ROW       equ 1 << 6
 _CTRL_COL       equ 1 << 1
 
 ; return keyboard char value in A, or 0
+; debounces after a key is returned or any key changes, as only a change can bounce; 
+; with no change it returns straight away
 key_readchar:
     push bc
     push de
     push hl
     ; initial row bit - only 1 bit is ever set at a time - it is shifted from bit 0 to bit 7
     ld b,0x01                    
-    ; row counter - 0 => 7
+    ; changed keys: each row's changed bits (pressed or released) are ORed into C,
+    ; so C is non-zero after the loop if any key changed since the last scan
     ld c,0x00                    
     ; location of previous values
     ld hl,KEY_MATRIX_BUFFER
@@ -43,6 +46,7 @@ key_readchar:
     jp z,@scan_loop
     ld de,_QWERTY_KEYMAP_U
 @scan_loop:
+    ; read this row: A = newly pressed keys, and the row's changed bits ORed into C
     call _key_row_scan
     ; ASCII returned in A, or 0
     call _key_column_scan
@@ -68,17 +72,21 @@ key_readchar:
 @scan_loop_next:
     ; move the pointer of previous values to the next row slot
     inc hl
-    ; increment row counter
-    inc c
     ; clear the carry flag
     or a
     ; shift row bit left - when we've done all 8, it will move to the carry flag
     rl b
     ; loop if not done all rows
     jr nc,@scan_loop
+    ; no new key: debounce only if C shows a key changed, e.g. was released
+    ld a,c
+    or a                        ; Z if C is 0: no change
+    ld a,0                      ; return 0 (ld leaves the flags)
+    jr z,@done
 @end:
     ; debounce delay, restore state and return
     call _key_debounce_delay
+@done:
     pop hl
     pop de
     pop bc
@@ -101,7 +109,7 @@ _key_debounce_delay:
 
 ; get row bitmap representing new keystrokes:  
 ; B contains row bit,
-; C contains row count,
+; C accumulates changed keys: the row's changed bits are ORed into it,
 ; HL contains a pointer to the old value.
 ; return value in A
 _key_row_scan:                      
@@ -121,7 +129,14 @@ _key_row_scan:
     in a,(KEYSCAN_IN)             
     ; store the new value
     ld (hl),a                   
+    ld e,a
+    ; newVal XOR ~oldVal is ~(newVal XOR oldVal): invert for the changed bits, pressed or released
+    xor d
+    cpl
+    or c
+    ld c,a
     ; newVal AND ~oldVal means bits are set only when the previous bit value was 0
+    ld a,e
     and d                       
     ; restore registers
     pop de                      
