@@ -50,6 +50,7 @@ BDFS_HDR_RESERVED_OFFSET     EQU 14      ; 2 bytes
     PUBLIC bdfs_file_write
     PUBLIC bdfs_file_read
     PUBLIC bdfs_file_delete
+    PUBLIC bdfs_file_find
     PUBLIC bdfs_set_drive
     PUBLIC bdfs_get_drive
     PUBLIC BDFS_SECTOR_SIZE
@@ -645,7 +646,7 @@ _file_write_program_pages:
 ;      NZ=error (A=BDFS_ERR_*)
 ; destroys: DE, HL, IX
 bdfs_file_read:
-    call _find_file_entry                 ; HL=filename; Z=found, NZ=error (A=BDFS_ERR_*)
+    call bdfs_file_find                   ; HL=filename; Z=found, NZ=error (A=BDFS_ERR_*)
     jr nz, @error
     ld hl, (BDFS_ENT_BUF + BDFS_ENT_LENGTH_OFFSET)  ; HL = file_len
     ; check file length against max_size in BC (0 = no limit)
@@ -672,7 +673,7 @@ bdfs_file_read:
     or a                                  ; NZ
     ret
 @error:
-    or a                                  ; NZ (A = error from _find_file_entry)
+    or a                                  ; NZ (A = error from bdfs_file_find)
     ret
 
 ; helpers
@@ -838,7 +839,7 @@ bdfs_file_delete:
     push bc
     push de
     push hl
-    call _find_file_entry                 ; HL=filename; Z=found, IX=entry flash offset
+    call bdfs_file_find                   ; HL=filename; Z=found, IX=entry flash offset
     jr nz, @exit
     ld a, (BDFS_ENT_BUF + BDFS_ENT_FLAGS_OFFSET)
     res BDFS_FLAG_DELETED_BIT, a
@@ -864,12 +865,15 @@ bdfs_file_delete:
     or a
     ret
 
-; _find_file_entry: locate a named file's directory entry on the current drive
+; bdfs_file_find: locate a named file's directory entry on the current drive
+; assumes bdfs_select_drive has been called
 ; in:  HL = filename (null-terminated, either case, e.g. "HELLO.BIN")
-; out: Z=found, BDFS_ENT_BUF = matching entry, IX = flash byte offset of entry
+; out: Z=found, BDFS_ENT_BUF = matching entry
+;      IX = flash byte offset of entry, for use within the BDFS module only:
+;      callers outside bdfs.asm should treat IX as destroyed and not rely on it
 ;      NZ, A = BDFS_ERR_FILE_NOT_FOUND or BDFS_ERR_NOT_FORMATTED
-; destroys: —
-_find_file_entry:
+; destroys: IX
+bdfs_file_find:
     push bc                               ; protect caller's registers
     push de
     push hl

@@ -25,6 +25,7 @@
     EXTERN bdfs_file_write
     EXTERN bdfs_file_read
     EXTERN bdfs_file_delete
+    EXTERN bdfs_file_find
     EXTERN hex_word_val
     EXTERN BDFS_DRIVE
     EXTERN BDFS_HDR_BUF
@@ -459,10 +460,17 @@ monitor_bdfs_delete:
     call _bdfs_command_error
     ret
 @execute:
+    pop hl                            ; HL = filename ptr
+    call bdfs_file_find               ; check the file exists before asking; NZ=error A=BDFS_ERR_*
+    jr z, @confirm
+    call _bdfs_command_error          ; e.g. "File not found"
+    ret
+@confirm:
+    push hl                           ; save for bdfs_file_delete
     ld hl, _MSG_DELETE_CONF_PRE
     call con_puts                     ; "Delete "
     pop hl                            ; HL = filename ptr
-    push hl                           ; save for bdfs_file_delete
+    push hl
     call con_puts                     ; filename (null-terminated in COMMAND_BUFFER)
     call _confirm                     ; "? y/n ", Z = go ahead
     pop hl                            ; filename ptr
